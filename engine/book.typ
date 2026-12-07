@@ -7,6 +7,7 @@
 #let heading-color = rgb(cfg.heading_color)
 #set document(title: cfg.title, author: cfg.author)
 #set page(paper: cfg.paper, margin: float(cfg.margin) * 1in, numbering: "1")
+#set page(width: 6in, height: 9in) if cfg.trim == "trade-6x9"
 #set text(font: body-fonts, size: float(cfg.body_pt) * 1pt, fill: ink, lang: cfg.lang)
 #set par(leading: (float(cfg.line_height) - 1) * 1em,
   spacing: if cfg.indent == "true" { 0.2em } else { 0.7em },
@@ -24,19 +25,3 @@
   footnote(numbering: (..) => marker, body)
 }
 #let pb(body) = body
-
-#block(width: 100%, breakable: false, below: .65em)[
-  #line(length: 2.3em, stroke: 2pt + accent)
-  #v(0.35em)
-  #text(font: heading-fonts, size: 2.55em, weight: int(cfg.weight), fill: heading-color, cfg.title)
-  #v(0.35em)
-  #text(size: 1.03em, cfg.author)
-  #linebreak()
-  #text(size: .80em)[#cfg.imprint · #if cfg.rights_url == "" { cfg.rights } else { link(cfg.rights_url, cfg.rights) }]
-  #if cfg.logo != "" [
-    #linebreak()
-    #box(width: 1.65in, height: .55in)[#image(cfg.logo, width: 100%, height: 100%, fit: "contain", alt: cfg.logo_alt)]
-  ]
-  #v(0.15em)
-  #line(length: 100%, stroke: 0.65pt + rgb(cfg.rule))
-]

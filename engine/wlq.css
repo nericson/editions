@@ -1,0 +1,27 @@
+/* Reflowing digital article. The screen measure and line spacing are reader adaptations. */
+body { color: #231f20; }
+.title, .wlq-title { text-align: center; }
+.title { border: 0; margin: 0 auto 2.75em; padding: 0; }
+.title::before { display: none; }
+.title h1, .wlq-title h1 {
+  margin: 0 auto .9em; font-size: 1.65em; font-weight: normal; line-height: 1.16;
+  letter-spacing: .045em; text-transform: uppercase; text-wrap: balance;
+}
+.title p, .wlq-byline { margin: 0 auto; font-style: italic; text-indent: 0; }
+h2, h3, h4 { font-weight: normal; }
+.tei-head { text-align: center; margin: 1.4em auto .65em; font-weight: normal; }
+h2.tei-head { font-size: 1.15em; font-weight: bold; }
+h3.tei-head { font-size: 1.15em; font-style: italic; }
+.tei-p { margin: 0; text-align: start; }
+.tei-p + .tei-p { margin-top: .25em; text-indent: 1.8em; }
+.block-quote { font-size: .9em; line-height: 1.45; margin: .9em 7.35%; }
+.footnote { font-size: .85em; }
+.simple_dropcap { color: inherit; font: inherit; float: none; vertical-align: baseline; }
+.wlq-opening::first-letter { initial-letter: 2; }
+@media print {
+  @page { size: 6in 9in; margin: 52pt 48pt 51pt 58pt; }
+  @page :left { margin-left: 48pt; margin-right: 58pt; }
+  main { font-size: 10pt; line-height: 1.2; }
+  .title h1 { font-size: 15pt; }
+  .tei-p { text-align: justify; }
+}
