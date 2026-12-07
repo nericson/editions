@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="reading-an-edition" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Reading an Edition</title>
+        <author>Editions Project</author>
+      </titleStmt>
+      <editionStmt>
+        <edition n="1.0">First edition</edition>
+      </editionStmt>
+      <publicationStmt>
+        <publisher>Editions Project</publisher>
+        <date when="2026-12-07">7 December 2026</date>
+        <availability>
+          <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>An original essay and invented transcription examples composed for the Editions Project. The examples do not reproduce a historical witness.</p>
+      </sourceDesc>
+    </fileDesc>
+    <encodingDesc>
+      <editorialDecl>
+        <p>The specimen quotes its invented source line in the spelling assigned to it. The accompanying reading text modernizes spelling. Notes explain particular editorial decisions.</p>
+      </editorialDecl>
+    </encodingDesc>
+    <profileDesc>
+      <langUsage>
+        <language ident="en">English</language>
+        <language ident="grc">Ancient Greek</language>
+      </langUsage>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="section" xml:id="two-readings">
+        <head>Two ways to read a line</head>
+        <p>Imagine that a narrow strip of paper has been left inside a book. Across it someone has written, “We kept the olde booke by the windowe.” An edition might print that line exactly as transcribed. It might also offer a reading text, “We kept the old book by the window.”<note place="foot" n="1" xml:id="note-spelling">In this invented example the reading text removes the final e from three words. It retains the word order, tense and vocabulary of the transcription.</note> A reader interested in the household learns the same small fact from either line. A reader interested in the writer’s spelling needs the first.</p>
+        <p>Now change <hi rend="italic">kept</hi> to <hi rend="italic">stored</hi>. The new verb invites us to imagine a settled arrangement. The writer may only have meant that the book lay there for a time. An edition that promises to modernize spelling owes the reader an explanation for a change of this kind.</p>
+      </div>
+      <div type="section" xml:id="limits-of-the-leaf">
+        <head>Where the paper ends</head>
+        <p>Suppose the lower corner has torn away just after “by the.” The surviving words locate the book in relation to something, but the missing noun could name a window, a door or a stove. Grammar tells us what sort of word to expect. It gives us little reason to choose among those three.</p>
+        <p>A note can record what the editor saw and why the reading remains open.<note place="foot" n="2" xml:id="note-damage">For the imagined torn copy, “Paper lost after ‘the’” describes the physical evidence. An editor who supplies “window” from a second copy should identify that copy and give its reading.</note> A future reader can then ask a new question of the evidence, even after the editor who first examined it is gone.</p>
+      </div>
+      <div type="section" xml:id="a-word-and-its-place">
+        <head>A word and its place</head>
+        <p>Type can carry evidence, too. In the Greek word <foreign xml:lang="grc">λόγος</foreign>, the accent sits over the first omicron and the final sigma has its word-final form. These features should survive a change of typeface, a wider margin, or the move from page to screen. Copying the word into a search field is a simple check on what the edition actually contains.</p>
+        <p>A reference to “Where the paper ends” can travel with this essay from a printed sheet to a reflowable book. A reference to “the bottom of page one” depends on a particular setting of the type. An editor can preserve both kinds of reference by giving each section a durable identifier and recording an original page break where a source actually has one.</p>
+      </div>
+    </body>
+  </text>
+</TEI>

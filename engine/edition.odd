@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader><fileDesc>
+    <titleStmt><title>Editions publication processing model</title></titleStmt>
+    <publicationStmt><p>Editions Project</p></publicationStmt>
+    <sourceDesc><p>Inherits the teipublisher.odd distributed by e-editiones, CC BY 4.0,
+    based on work of the TEI Consortium. This project changes division anchors,
+    heading levels, paragraph handling and the figure description.</p></sourceDesc>
+  </fileDesc></teiHeader>
+  <text><body>
+    <schemaSpec ident="editions" ns="http://www.tei-c.org/ns/1.0" source="teipublisher.odd" start="TEI">
+      <elementSpec ident="div" mode="change">
+        <modelSequence output="plain" predicate="@xml:id">
+          <model behaviour="anchor"><param name="id" value="@xml:id"/></model>
+          <model behaviour="section"/>
+        </modelSequence>
+        <modelSequence output="docx" predicate="@xml:id">
+          <model behaviour="anchor"><param name="id" value="@xml:id"/></model>
+          <model behaviour="section"/>
+        </modelSequence>
+        <model behaviour="section"/>
+      </elementSpec>
+      <elementSpec ident="head" mode="change">
+        <model predicate="parent::div and $parameters?publication-heading-offset" behaviour="heading">
+          <param name="level" value="count(ancestor::div) + 1"/>
+        </model>
+        <model predicate="parent::div" behaviour="heading">
+          <param name="level" value="count(ancestor::div)"/>
+        </model>
+        <model behaviour="block"/>
+      </elementSpec>
+      <elementSpec ident="p" mode="change">
+        <model predicate="ancestor::note and (parent::note and not(preceding-sibling::p) and not(following-sibling::p))" behaviour="inline"/>
+        <model behaviour="paragraph" useSourceRendition="true"/>
+      </elementSpec>
+      <elementSpec ident="graphic" mode="change">
+        <model behaviour="graphic">
+          <param name="url" value="@url"/>
+          <param name="width" value="@width"/>
+          <param name="height" value="@height"/>
+          <param name="scale" value="@scale"/>
+          <param name="title" value="string((desc, ../figDesc, ../head)[1])"/>
+        </model>
+      </elementSpec>
+    </schemaSpec>
+  </body></text>
+</TEI>

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+_site/
+.editions-build-*/
+.editions-backup/
+.editions-publish.lock
+.DS_Store

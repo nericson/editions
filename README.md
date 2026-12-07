@@ -1,2 +1,43 @@
-# editions
-A command-line publishing toolkit and static catalogue for scholarly editions.
+# Editions
+
+Editions publishes a TEI source as **standalone HTML, Word, PDF, Markdown, and EPUB**, then places all five renditions and the source XML in a static catalogue. The default **WLS Modern** design pairs Merriweather reading text with Raleway headings, Midnight Blue titles, and Seminary Red accents. Two other templates provide a traditional scholarly setting and a grayscale proof.
+
+[Open the publication catalogue](https://nericson.github.io/editions/) · [Read the sample edition](https://nericson.github.io/editions/editions/reading-an-edition/)
+
+## Specifications
+
+| Document | Use it to |
+| --- | --- |
+| [Command-line edition specification](docs/edition-spec.md) | Determine what every edition must deliver and how to verify each format. |
+| [Templates and design tokens](docs/templates.md) | Choose a style or add a new one without changing the source text. |
+| [Editorial and visual sources](docs/sources-and-style.md) | Distinguish WLS institutional requirements, academic editorial practice, and publication-design choices. |
+| [Publishing guide](docs/publishing.md) | Add or revise an edition, review it locally, deploy it on GitHub Pages, or restore a previous release. |
+
+Each edition lives in `editions/<slug>/`. Its `source.xml` holds the text, bibliographic description, responsibility, and rights. Its `edition.toml` selects a template, provides the catalogue description, and controls publication. For an official WLS publication, supply the approved tower-and-wordmark artwork using the publisher-logo settings in the template guide. The [sample source](editions/reading-an-edition/source.xml) and [manifest](editions/reading-an-edition/edition.toml) show a complete release.
+
+## Publishing
+
+From a local clone, use Python 3.12 and install the dependencies in a virtual environment.
+
+```sh
+git clone https://github.com/nericson/editions.git
+cd editions
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python editions.py templates
+python editions.py init parish-library --title "The Parish Library" --template wls-modern
+```
+
+1. Edit the two files created in `editions/parish-library/`. Replace the starter text and record the rights to publish the work.
+2. Run `python editions.py build --include-drafts` and `python editions.py serve`. Open the local address printed by the server, follow the edition link, and inspect the five formats.
+3. Set `publish = true` in the manifest when the edition is ready. Create a pull request with the source and manifest. Unpublished or embargoed sources can be kept in a local working copy until cleared for the public repository.
+4. Merge the reviewed change into `main`. GitHub Actions rebuilds the catalogue, checks the files and links, validates the EPUBs with EPUBCheck, and publishes the site on GitHub Pages. Updates use the same slug and public address.
+
+To rebuild just the public catalogue locally, run `python editions.py build`. The `_site/` directory contains the complete site and can be deployed on any conventional static web host.
+
+## Implementation
+
+[Open Processing Model](https://opm.e-editiones.org/) and the [project ODD](engine/edition.odd) transform the TEI source. The renderer applies the selected theme to the individual formats, and a small static generator assembles the catalogue. The specimen demonstrates headings, citable sections, emphasis, notes and accented Greek text. Editions with a critical apparatus, alternative readings or facsimiles need a tested extension to the processing model. See [the scope of the base model](docs/edition-spec.md#scholarly-material-beyond-the-specimen).
+
+This is an independent publishing project. A template selection does not assign an institutional imprint. Each edition identifies its publisher and rights in its own TEI header.

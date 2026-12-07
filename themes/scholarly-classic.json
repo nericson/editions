@@ -1,0 +1,20 @@
+{
+  "id": "scholarly-classic",
+  "name": "Scholarly Classic",
+  "ink": "#292723",
+  "accent": "#69392E",
+  "paper": "#FFFCF4",
+  "rule": "#9D8768",
+  "heading_color": "#42352B",
+  "body_font": "Liberation Serif",
+  "heading_font": "Liberation Serif",
+  "body_fallback": "Georgia, 'Times New Roman', serif",
+  "heading_fallback": "Georgia, 'Times New Roman', serif",
+  "body_pt": 11,
+  "line_height": 1.45,
+  "measure_ch": 62,
+  "page_size": "a5",
+  "margin_in": 0.72,
+  "heading_weight": 700,
+  "paragraph_style": "indented"
+}

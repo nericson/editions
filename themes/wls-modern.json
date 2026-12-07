@@ -1,0 +1,20 @@
+{
+  "id": "wls-modern",
+  "name": "WLS Modern",
+  "ink": "#273739",
+  "accent": "#830B0D",
+  "paper": "#FFFFFF",
+  "rule": "#A88B69",
+  "heading_color": "#002140",
+  "body_font": "Merriweather",
+  "heading_font": "Raleway",
+  "body_fallback": "Georgia, 'Noto Serif', serif",
+  "heading_fallback": "'Avenir Next', Avenir, Arial, sans-serif",
+  "body_pt": 11,
+  "line_height": 1.55,
+  "measure_ch": 68,
+  "page_size": "letter",
+  "margin_in": 0.9,
+  "heading_weight": 700,
+  "paragraph_style": "spaced"
+}

@@ -1,0 +1,45 @@
+# Publication templates
+
+Choose the template when creating an edition. To restyle an existing edition, change `theme` in its `edition.toml` and rebuild. All renditions come from the same TEI text and ODD rules. A template is a project-level visual design, distinct from an OPM feature profile.
+
+| Template ID | Reading type and headings | Print setting | Typical use |
+| --- | --- | --- | --- |
+| `wls-modern` (default) | Merriweather body, Raleway headings. Midnight Blue headings, Arctic Blue text, Seminary Red links and Fawn Brown rules. | US Letter, 11 pt body, 0.9 in margins, space between paragraphs | General WLS-oriented editions, essays, working publications |
+| `scholarly-classic` | Liberation Serif for body and headings, warm dark brown titles, restrained dark red links | A5, 11 pt body, 0.72 in margins, indented paragraphs | Monographs and long-form historical reading |
+| `monochrome` | Liberation Serif body, Liberation Sans headings. Black text, charcoal links, gray rules. | US Letter, 12 pt body, 1 in margins, space between paragraphs | Photocopying, grayscale printing, larger proof text |
+
+The modern palette comes from the seminary’s visual identity standards. The serif text setting, responsive reading measure and print dimensions are decisions for these published editions. The project pairs the seminary’s primary web family, Raleway, with Merriweather as a sustained-reading face. Documents submitted as WLS coursework follow the paper or thesis requirements in the [institutional guidance](sources-and-style.md).
+
+## How the design travels
+
+| Output | Application of the template |
+| --- | --- |
+| HTML | The standalone reader applies the template’s font stacks, paragraph treatment, line height, reading measure and semantic colors. The modern reader carries its Latin fonts in the file. Links are underlined. |
+| Static website | The collection shares a masthead and navigation. Edition records and the catalogue’s typeset excerpt take their type and colors from the selected edition. The excerpt is built from the publication’s actual text. The site bundles the Latin web fonts for offline hosting. |
+| Word | Named, editable styles carry the font family, size and spacing. The section uses the template’s trim and margins. Word substitutes fonts when they are unavailable. Install the selected fonts on the editing machine for a closer match. |
+| PDF | The typesetting template uses the chosen page size, margins, body size, heading weight, and paragraph treatment. The monochrome design uses solid black for text. Review embedded fonts, glyph coverage, page breaks and notes before release. |
+| EPUB | Relative CSS settings for body, headings, links and paragraphs preserve reflow. Readers can override fonts and spacing. Latin and non-Latin text remain Unicode. |
+| Markdown | Rendering applications supply the typography. The Markdown design uses an opening title, author/edition line, section headings, paragraphs, emphasis, and footnote references and definitions. All house templates share that semantic representation. |
+
+For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The bundled web subsets cover Latin text. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
+
+## Publisher identity
+
+Supply an approved institutional artwork file for a publication carrying the WLS imprint. Keep the original proportions and clear space of the approved logo. Place the authorized PNG alongside the edition’s `source.xml`, then set the filename and its concise text alternative in `edition.toml`.
+
+```toml
+publisher_logo = "logo.png"
+logo_alt = "Wisconsin Lutheran Seminary"
+```
+
+The catalogue record displays the supplied mark with the publication details. The independent specimen uses its own project attribution. Template selection alone does not assign a publisher or imply authorization to use an institutional logo.
+
+## Adding a template
+
+1. Copy [wls-modern.json](../themes/wls-modern.json) to `themes/<template-id>.json`. Use a lowercase, hyphenated filename and set the same `id` inside it. Give it a readable `name`.
+2. Set `ink`, `accent`, `paper`, `rule` and `heading_color` with six-digit hex colors. Test links and text on the paper color. Aim for a contrast of at least 4.5:1 for normal text and 3:1 for large text. Decorative rules may be lighter.
+3. Set `body_font` and `heading_font` to one family name each. List alternate families in the two CSS fallback fields. Set `heading_weight`, `body_pt`, `line_height` (a multiplier) and `measure_ch` (a nominal reading width). Use `spaced` or `indented` for `paragraph_style`.
+4. Choose `letter` or `a5` for `page_size` and supply a positive `margin_in`. Check small trim sizes with long headings, long words, notes, and non-Latin text. Additional page sizes or redistributable font families require corresponding renderer support.
+5. Select the new ID in a sample manifest, then run `python editions.py build --include-drafts`. Inspect a narrow browser viewport, a Word editing session, the PDF at print size, the Markdown source, and an EPUB reader with different font settings. Follow the [release checks](edition-spec.md) and retain the same source identifiers when introducing a style.
+
+The template controls presentation. Place structural choices such as alternate readings, page breaks, translations or apparatus markup in the edition’s TEI and processing model. Preserve those distinctions when a reader changes fonts or a publisher changes template.

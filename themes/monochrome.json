@@ -1,0 +1,20 @@
+{
+  "id": "monochrome",
+  "name": "Monochrome",
+  "ink": "#000000",
+  "accent": "#181818",
+  "paper": "#FFFFFF",
+  "rule": "#606060",
+  "heading_color": "#000000",
+  "body_font": "Liberation Serif",
+  "heading_font": "Liberation Sans",
+  "body_fallback": "'Times New Roman', Georgia, serif",
+  "heading_fallback": "Arial, Helvetica, sans-serif",
+  "body_pt": 12,
+  "line_height": 1.5,
+  "measure_ch": 66,
+  "page_size": "letter",
+  "margin_in": 1.0,
+  "heading_weight": 700,
+  "paragraph_style": "spaced"
+}
