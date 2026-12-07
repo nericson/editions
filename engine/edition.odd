@@ -5,7 +5,7 @@
     <publicationStmt><p>Editions Project</p></publicationStmt>
     <sourceDesc><p>Inherits the teipublisher.odd distributed by e-editiones, CC BY 4.0,
     based on work of the TEI Consortium. This project changes division anchors,
-    heading levels and paragraph handling.</p></sourceDesc>
+    heading levels, paragraph handling and facsimile plates.</p></sourceDesc>
   </fileDesc></teiHeader>
   <text><body>
     <schemaSpec ident="editions" ns="http://www.tei-c.org/ns/1.0" source="teipublisher.odd" start="TEI">
@@ -28,6 +28,26 @@
           <param name="level" value="count(ancestor::div)"/>
         </model>
         <model behaviour="block"/>
+      </elementSpec>
+      <elementSpec ident="graphic" mode="change">
+        <model behaviour="graphic">
+          <desc>Render the plate at its declared local source URL and use its description as alternative text.</desc>
+          <param name="url" value="string(@url)"/>
+          <param name="title" value="string(desc)"/>
+        </model>
+      </elementSpec>
+      <elementSpec ident="seg" mode="change">
+        <desc>Preserve the locus address for a lemma or editorial choice. HTML and EPUB
+        place the ID on the inline element; the other channels emit an explicit anchor.</desc>
+        <modelSequence output="plain" predicate="@xml:id and @type=('edition-app','edition-choice')">
+          <model behaviour="anchor"><param name="id" value="@xml:id"/></model>
+          <model behaviour="inline" useSourceRendition="true"/>
+        </modelSequence>
+        <modelSequence output="docx" predicate="@xml:id and @type=('edition-app','edition-choice')">
+          <model behaviour="anchor"><param name="id" value="@xml:id"/></model>
+          <model behaviour="inline" useSourceRendition="true"/>
+        </modelSequence>
+        <model behaviour="inline" useSourceRendition="true"/>
       </elementSpec>
       <elementSpec ident="p" mode="change">
         <model predicate="parent::note and not(preceding-sibling::p) and not(following-sibling::p)" behaviour="inline"/>

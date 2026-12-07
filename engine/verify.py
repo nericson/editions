@@ -7,6 +7,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZIP_STORED, ZipFile
+from .packages import members
 
 
 TEI = "{http://www.tei-c.org/ns/1.0}"
@@ -217,6 +218,16 @@ def verify(output: Path, editions: list[dict]) -> None:
                 path = folder / name
                 require(path.is_file(), path, "required publication file is missing")
                 require(path in pages[landing].destinations, landing, f"missing link to {name}")
+            for bundle_name, paths in members(edition).items():
+                path = folder / bundle_name
+                require(path in pages[landing].destinations, landing, f"missing link to {bundle_name}")
+                with ZipFile(path) as archive:
+                    require(sorted(archive.namelist()) == sorted(paths), path, "unexpected or missing bundle members")
+                    require(archive.testzip() is None, path, "corrupt download")
+                    for member in paths:
+                        if member != "edition.toml":
+                            require(archive.read(member) == (folder / member).read_bytes(),
+                                    path, f"bundle member differs from published file {member}")
 
             path = folder / "source.xml"
             source = ET.parse(path).getroot()

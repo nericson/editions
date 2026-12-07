@@ -26,7 +26,11 @@ from opm.project import Project
 from opm.transform import transform_node
 import typst
 
+from .critical_reader import enhance_reader
+from .facsimile import (copy_facsimiles, embed_facsimiles, finish_pdf_facsimiles,
+                        finish_word_facsimiles, project_facsimiles, read_facsimiles)
 from .metadata import load_edition
+from .scholarly import prepare_scholarly
 
 ENGINE = Path(__file__).resolve().parent
 FONTS = ENGINE.parent / "assets" / "fonts"
@@ -93,12 +97,13 @@ a {{ color:{t['accent']}; text-decoration: underline; }}
 """
 
 
-def _reader(module, root, metadata, entry, theme):
+def _reader(module, root, metadata, entry, theme, plates):
     # OPM's body fragment also includes its collected footnotes and return links.
     text_node = root.find(f"{TEI}text")
     fragment = transform_node(module, text_node, apply_template=False,
                               parameters={"publication-heading-offset": "yes"})
     content = html.document_fromstring(fragment).find("body")
+    embed_facsimiles(content, plates)
     notes = content.xpath('.//dl[contains(concat(" ",normalize-space(@class)," "), " footnote ")]')
     if notes:
         label = etree.Element("h2")
@@ -175,7 +180,7 @@ def _word_bookmarks(doc):
             link.set(qn("w:anchor"), aliases[target])
 
 
-def _word(data, output, metadata, entry, t):
+def _word(data, output, metadata, entry, t, plates):
     doc = Document(BytesIO(data))
     doc.core_properties.title = metadata.title[:255]
     doc.core_properties.author = metadata.creator[:255]
@@ -185,6 +190,7 @@ def _word(data, output, metadata, entry, t):
     section.page_width, section.page_height = Inches(width), Inches(height)
     margin = Inches(t["margin_in"])
     section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = margin
+    finish_word_facsimiles(doc, plates)
     normal = doc.styles["Normal"]
     _style_font(normal, t["body_font"], t["body_pt"], t["ink"])
     normal.paragraph_format.line_spacing = t["line_height"]
@@ -268,9 +274,13 @@ def _pdf_fonts(directory, theme):
     return faces
 
 
-def _pdf(module, root, output, meta, entry, theme):
+def _pdf(module, root, output, meta, entry, theme, plates):
     content = transform_node(module, root, apply_template=False)
+    # OPM emits a newline after a point anchor. At an inline apparatus locus that
+    # would insert a visible space even within a word. Terminate the expression.
+    content = re.sub(r'(#metadata\(none\)#label\("[^"]+"\))\n', r"\1;", content)
     with TemporaryDirectory() as tmp:
+        content = finish_pdf_facsimiles(content, plates, Path(tmp))
         fonts = _pdf_fonts(Path(tmp), theme)
         logo = entry.get("_logo_path")
         if logo:
@@ -289,12 +299,13 @@ def _pdf(module, root, output, meta, entry, theme):
         typst.compile(script, output=output, root=tmp, sys_inputs=settings, font_paths=[tmp])
 
 
-def _epub_imprint(data, meta, entry):
-    """OPM 0.11 exposes four DC fields. Add the remaining edition fields."""
+def _epub_finish(data, meta, entry, plates):
+    """Supply edition fields and preserve plate descriptions in the packaged XHTML."""
     opf = "{http://www.idpf.org/2007/opf}"
     dc = "{http://purl.org/dc/elements/1.1/}"
     xhtml = "{http://www.w3.org/1999/xhtml}"
     result = BytesIO()
+    descriptions = {plate.id: plate.alt for plate in plates}
     with ZipFile(BytesIO(data)) as src, ZipFile(result, "w") as dst:
         for item in src.infolist():
             payload = src.read(item)
@@ -322,6 +333,15 @@ def _epub_imprint(data, meta, entry):
                     etree.SubElement(body, xhtml + "img", src="assets/publisher.png", alt=entry["logo_alt"],
                                      style="max-width: 40%; max-height: 4em; height: auto; width: auto")
                 payload = etree.tostring(doc, encoding="utf-8", xml_declaration=True)
+            elif descriptions and item.filename.endswith(".xhtml"):
+                doc = etree.fromstring(payload)
+                for image in doc.iter(xhtml + "img"):
+                    # Two surfaces can use the same image with different descriptions.
+                    for section in image.iterancestors():
+                        if section.get("id") in descriptions:
+                            image.set("alt", descriptions[section.get("id")])
+                            break
+                payload = etree.tostring(doc, encoding="utf-8", xml_declaration=True)
             dst.writestr(item, payload)
         if entry.get("_logo_path"):
             dst.writestr("OEBPS/assets/publisher.png", entry["_logo_path"].read_bytes(), compress_type=ZIP_DEFLATED)
@@ -336,14 +356,19 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
     if entry.get("logo"):
         entry = {**entry, "_logo_path": source.parent / entry["logo"]}
     meta = _metadata(root, entry)
+    plates = read_facsimiles(root, source.parent)
+    root, scholarly = prepare_scholarly(root)
+    project_facsimiles(root, plates)
     output.mkdir(parents=True, exist_ok=True)
+    copy_facsimiles(plates, output)
     project = _project()
     modules = {mode: project.module(mode, ODD) for mode in ("web", "docx", "typst", "markdown", "epub")}
 
-    reader = _reader(modules["web"], root, meta, entry, theme)
-    (output / "reading.html").write_text(reader, encoding="utf-8")
-    _word(transform_node(modules["docx"], root), output / "edition.docx", meta, entry, theme)
-    _pdf(modules["typst"], root, output / "edition.pdf", meta, entry, theme)
+    reader = _reader(modules["web"], root, meta, entry, theme, plates)
+    (output / "reading.html").write_text(enhance_reader(reader, scholarly, plates), encoding="utf-8")
+    word = transform_node(modules["docx"], root, parameters={"input_path": str(source.resolve())})
+    _word(word, output / "edition.docx", meta, entry, theme, plates)
+    _pdf(modules["typst"], root, output / "edition.pdf", meta, entry, theme, plates)
 
     md = transform_node(modules["markdown"], root, parameters={"publication-heading-offset": "yes"})
     # Quote plain-text header metadata in Markdown syntactic positions.
@@ -358,12 +383,21 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
         colophon += f'\n\n![{md_literal(entry["logo_alt"])}](<{entry["logo"]}>)'
     (output / "edition.md").write_text(f"# {md_literal(meta.title)}\n\n{byline}\n\n{md.strip()}\n\n{colophon}\n", encoding="utf-8")
 
-    # Preserve front and back matter as separate reading-order entries. Split a
-    # divided body by chapter only when all of its direct children are divisions.
-    chapters = ("/*/text/front | /*/text/body[not(div) or *[not(self::div)]] | "
-                "/*/text/body[div and not(*[not(self::div)])]/div | /*/text/back")
+    # Give the reading text, witness register, and plates their own TOC entries.
+    # Keep matter with loose paragraphs or preliminaries intact and in order.
+    matter = "/*/text/*[self::front or self::body or self::back]"
+    divisions = f"{matter}[div and not(*[not(self::div)])]/div"
+    chapters = f"{matter}[not(div) or *[not(self::div)]] | {divisions}"
+    if plates:
+        # Each plate gets its own TOC entry on an e-reader. Identify the generated
+        # gallery by its first surface instead of matching any user-authored div.
+        gallery = root.xpath("//*[@xml:id=$surface]/parent::*", surface=plates[0].id)[0]
+        gallery_id = gallery.get("{http://www.w3.org/XML/1998/namespace}id")
+        split = f"@xml:id='{gallery_id}'"
+        chapters = f"{matter}[not(div) or *[not(self::div)]] | {divisions}[not({split})] | {divisions}[{split}]/div"
     epub_module = modules["epub"]
     epub = build_epub(epub_module, root, chunking=ChunkingConfig(xpath=chapters),
-                      odd_css=epub_module.ODD_GENERATED_CSS, project_css=_type_css(theme),
+                      odd_css=epub_module.ODD_GENERATED_CSS,
+                      project_css=_type_css(theme) + "\nimg { max-width: 100%; height: auto; }",
                       input_path=source.resolve(), metadata=meta)
-    (output / "edition.epub").write_bytes(_epub_imprint(epub, meta, entry))
+    (output / "edition.epub").write_bytes(_epub_finish(epub, meta, entry, plates))

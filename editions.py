@@ -70,6 +70,7 @@ def catalogue():
 
 def build(entries):
     from engine.render import render
+    from engine.packages import write_packages
     from engine.site import load_theme, write_site
     from engine.verify import verify
     from filelock import FileLock
@@ -91,6 +92,7 @@ def build(entries):
             print(f"Rendering {slug} ({entry['theme']})", flush=True)
             render(source, dest, load_theme(entry["theme"]), entry)
             shutil.copy2(source, dest / "source.xml")
+            write_packages(dest, source.parent / "edition.toml", entry)
         write_site(out, entries)
         verify(out, entries)
         with lock:

@@ -2,19 +2,23 @@
 from pathlib import Path
 import re
 import tomllib
-from xml.etree import ElementTree as ET
 
 NS = "http://www.tei-c.org/ns/1.0"
 XML = "{http://www.w3.org/XML/1998/namespace}"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 T = {"t": NS}
 # These need a project-specific reading policy, asset handling, or a layout model.
-EXTENSIONS = {"app", "choice", "facsimile", "figure", "graphic", "group", "standOff", "table"}
+EXTENSIONS = {"figure", "group", "standOff", "table"}
 
 def words(node):
-    return " ".join("".join(node.itertext()).split()) if node is not None else ""
+    from .scholarly import metadata_text
+    return metadata_text(node) if node is not None else ""
 
 def load_edition(directory: Path) -> dict:
+    from lxml import etree
+    from .facsimile import read_facsimiles
+    from .scholarly import validate_scholarly
+
     slug = directory.name
     if not SLUG.fullmatch(slug):
         raise ValueError(f"{slug}: use a lowercase, hyphen-separated directory name")
@@ -44,7 +48,11 @@ def load_edition(directory: Path) -> dict:
             if f.read(8) != bytes.fromhex("89504e470d0a1a0a"):
                 raise ValueError(f"{slug}: {logo} is not a PNG")
 
-    root = ET.parse(directory / "source.xml").getroot()
+    try:
+        root = etree.parse(directory / "source.xml", etree.XMLParser(
+            resolve_entities=False, no_network=True, collect_ids=False)).getroot()
+    except etree.XMLSyntaxError as exc:
+        raise ValueError(f"{slug}: invalid source.xml: {exc}") from exc
     if root.tag != f"{{{NS}}}TEI":
         raise ValueError(f"{slug}: expected a TEI P5 document")
     desc = root.find("t:teiHeader/t:fileDesc", T)
@@ -72,6 +80,11 @@ def load_edition(directory: Path) -> dict:
                  rights=words(availability), publisher=words(desc.find("t:publicationStmt/t:publisher", T)),
                  rights_url=licence.get("target", "") if licence is not None else "",
                  source_note=words(desc.find("t:sourceDesc", T)))
+    # A witness register has its own place in the critical reader. When the
+    # editor supplies a prose source description, use it for the catalogue.
+    source_paragraphs = desc.findall("t:sourceDesc/t:p", T)
+    if source_paragraphs:
+        entry["source_note"] = " ".join(words(p) for p in source_paragraphs)
     languages = root.findall("t:teiHeader/t:profileDesc/t:langUsage/t:language", T)
     entry["language_label"] = next((words(el) for el in languages if el.get("ident") == lang), lang)
     for key in ("title", "author", "language", "version", "date", "rights", "publisher", "source_note"):
@@ -82,14 +95,23 @@ def load_edition(directory: Path) -> dict:
     body = root.find("t:text/t:body", T)
     if body is None or not words(body):
         raise ValueError(f"{slug}: the TEI text needs a body with content")
-    unsupported = {el.tag.removeprefix(f"{{{NS}}}") for el in root.iter()} & EXTENSIONS
+    unsupported = {el.tag.removeprefix(f"{{{NS}}}") for el in root.iter()
+                   if isinstance(el.tag, str)} & EXTENSIONS
+    if root.xpath("//t:graphic[not(parent::t:surface[parent::t:facsimile[parent::t:TEI]])]", namespaces=T):
+        unsupported.add("graphic outside a facsimile surface")
     if unsupported:
         names = ", ".join(sorted(unsupported))
         raise ValueError(f"{slug}: {names} requires an extension of the base processing model. "
-                         "See docs/edition-spec.md, Scholarly material beyond the specimen.")
+                         "See docs/critical-editions.md for the supported TEI structures.")
     ids = [el.get(XML + "id") for el in root.iter() if XML + "id" in el.attrib]
     if len(ids) != len(set(ids)):
         raise ValueError(f"{slug}: duplicate xml:id in source.xml")
+    validate_scholarly(root)
+    plates = read_facsimiles(root, directory)
+    entry["facsimile_images"] = list(dict.fromkeys(plate.href for plate in plates))
+    entry["has_facsimiles"] = bool(plates)
+    entry["has_choices"] = root.find(".//t:text//t:choice", T) is not None
+    entry["has_apparatus"] = root.find(".//t:text//t:app", T) is not None
     if settings["publish"] and ("REPLACE:" in (directory / "source.xml").read_text(encoding="utf-8")
                                or "REPLACE:" in entry["description"]):
         raise ValueError(f"{slug}: finish all REPLACE: fields before publication")

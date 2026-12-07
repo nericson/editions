@@ -2,13 +2,14 @@
 
 Editions publishes a TEI source as **standalone HTML, Word, PDF, Markdown, and EPUB**, then places all five renditions and the source XML in a static catalogue. The default **WLS Modern** design pairs Merriweather reading text with Raleway headings, Midnight Blue titles, and Seminary Red accents. Two other templates provide a traditional scholarly setting and a grayscale proof.
 
-[Open the publication catalogue](https://nericson.github.io/editions/) · [Read the sample edition](https://nericson.github.io/editions/editions/reading-an-edition/)
+[Open the publication catalogue](https://nericson.github.io/editions/) · [Explore the critical edition, *The Library Key*](https://nericson.github.io/editions/editions/the-library-key/) · [Read the prose specimen](https://nericson.github.io/editions/editions/reading-an-edition/)
 
 ## Specifications
 
 | Document | Use it to |
 | --- | --- |
 | [Command-line edition specification](docs/edition-spec.md) | Determine what every edition must deliver and how to verify each format. |
+| [Critical editions](docs/critical-editions.md) | Encode witnesses, variant readings, editorial alternatives, and linked facsimile plates. |
 | [Templates and design tokens](docs/templates.md) | Choose a style or add a new one without changing the source text. |
 | [Editorial and visual sources](docs/sources-and-style.md) | Distinguish WLS institutional requirements, academic editorial practice, and publication-design choices. |
 | [Publishing guide](docs/publishing.md) | Add or revise an edition, review it locally, deploy it on GitHub Pages, or restore a previous release. |
@@ -38,6 +39,6 @@ To rebuild just the public catalogue locally, run `python editions.py build`. Th
 
 ## Implementation
 
-[Open Processing Model](https://opm.e-editiones.org/) and the [project ODD](engine/edition.odd) transform the TEI source. The renderer applies the selected theme to the individual formats, and a small static generator assembles the catalogue. The specimen demonstrates headings, citable sections, emphasis, notes and accented Greek text. Editions with a critical apparatus, alternative readings or facsimiles need a tested extension to the processing model. See [the scope of the base model](docs/edition-spec.md#scholarly-material-beyond-the-specimen).
+[Open Processing Model](https://opm.e-editiones.org/) and the [project ODD](engine/edition.odd) transform the TEI source. The renderer applies the selected theme to the individual formats, and a small static generator assembles the catalogue. *Reading an Edition* demonstrates prose, notes, and accented Greek. *The Library Key* adds two collated witnesses, a lexical variant, an omission, an expanded abbreviation, a regularized spelling, and two facsimiles. The editor’s lemma and its alternatives use the same evidence in every format. The original TEI and its images are also downloadable together as a reusable source package. [Critical-edition source](editions/the-library-key/source.xml) · [Encoding and supported scope](docs/critical-editions.md)
 
 This is an independent publishing project. A template selection does not assign an institutional imprint. Each edition identifies its publisher and rights in its own TEI header.

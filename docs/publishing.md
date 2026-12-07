@@ -16,6 +16,8 @@ python editions.py init parish-library --title "The Parish Library" --template w
 
 Edit `editions/parish-library/source.xml`. Supply the title, responsibility statement, publication information, rights and language in the TEI header, then add the text and its divisions. Set the description, genre and template in `editions/parish-library/edition.toml`. The slug `parish-library` becomes part of the public address. Keep it stable so citations and bookmarks continue to work.
 
+For a critical edition, add the witness list and readings to the TEI, then place the facsimile image files inside the edition directory. Use the same relative paths in the graphics and commit those files with the source. The build generates the portable Markdown and TEI packages. [Encoding a critical edition](critical-editions.md) · [Complete example](../editions/the-library-key/)
+
 The new edition starts with `publish = false`. Preview it alongside published titles with the following commands.
 
 ```sh
