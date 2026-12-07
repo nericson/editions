@@ -1,6 +1,6 @@
 # Command-line edition specification
 
-**Version 1.0 · 7 December 2026**
+**Version 1.1 · 7 December 2026**
 
 Every release built from the command line must produce a complete HTML reading text, an editable Word document, a PDF, Markdown, a reflowable EPUB and a static publication site. The five reading formats must represent the same identified edition. The site supplies its public address, credits and download links. A change to the source must flow through a fresh build of all six deliverables.
 
@@ -39,20 +39,19 @@ The middle column names the corresponding upstream OPM operation. A project wrap
 | EPUB | `transform -t epub` | Deliver EPUB 3 with a title, language, identifier, navigation document and spine in reading order. The book must reflow at a larger user-selected font size. Include local images and styles needed for offline reading. Provide numbered notes with a traceable connection to their calls. |
 | Static site | `chunk` or a static catalogue assembled from the web rendition | Publish a catalogue entry and a durable landing page for each edition. Identify the work and contributor, open the HTML reader, and link to each downloadable format. Use links that resolve from the site's deployment path. Readers must be able to open a work and retrieve its files using an ordinary static web host. |
 
-## Scholarly material beyond the specimen
+## Critical editions and facsimiles
 
-The base command-line profile currently requires an extension for `app`, `choice`, `facsimile`, `figure`, `graphic`, `group`, `standOff` and `table`. Validation reports the affected elements before rendering. To add support, document the editorial decision, implement the ODD and any necessary format or asset handling, verify a representative passage across all renditions, then update the profile’s validation list. [Core profile validation](../engine/metadata.py)
+The supported profile includes inline apparatus entries (`app`, `lem`, `rdg`), editorial alternatives (`choice`), and whole-page images in `facsimile/surface/graphic`. Use `listWit` to identify the witnesses associated with a reading. Encode the editor’s interventions separately from differences among witnesses. A reader should be able to tell what the source says, which wording the editor printed, and what evidence supports a variant. [Encoding guide and boundaries](critical-editions.md) · [TEI critical apparatus](https://tei-c.org/release/doc/tei-p5-doc/en/html/TC.html) · [TEI digital facsimiles](https://tei-c.org/release/doc/tei-p5-doc/en/html/PH.html)
 
-The example exercises section headings, paragraphs, emphasis, Greek Unicode text and two numbered notes. Treat additional source structures as explicit design work. Before releasing an edition that uses them, add a small representative passage and check its treatment in each required output. [Specimen TEI](../editions/reading-an-edition/source.xml)
-
-| When the source contains | Decision to record and check |
+| Deliverable | Additional acceptance checks for a critical edition |
 | --- | --- |
-| `choice`, `orig/reg`, `sic/corr`, `abbr/expan` | Identify the displayed reading and the way a reader can recover the alternative. Concatenating both branches produces a spurious reading. |
-| `app`, `lem`, `rdg`, witness sigla | Preserve the selected lemma and the relationship between a variant and its witnesses. Keep the apparatus distinguishable from discursive notes. |
-| Original and translation | Identify the language, contributor and role of each text. Define their order on a narrow screen or in a linear export. |
-| Facsimiles, tables, verse, page breaks, cross-references or bidirectional scripts | Check each relevant feature, including image credits and text alternatives, table headers, verse lineation, source page labels, link targets and reading direction. |
+| HTML | Locate each variant in the text, compare its witnesses, inspect the source and edited forms, and open the corresponding images. The downloaded reader must carry its controls and plates offline. |
+| Word and PDF | Keep the chosen reading in the text and its alternatives in a linked or numbered apparatus. Preserve meaningful omissions, witness sigla, image captions and readable embedded plates. |
+| EPUB | Preserve the apparatus, witnesses and captions in reading order. Include the images in the package and verify the notes and navigation after reflow. |
+| Markdown | Preserve the named witnesses, variant and choice notes, and local image references. Supply a ZIP containing the Markdown file and every required image at its relative path. |
+| Static website and source | Show the critical edition in the catalogue and offer the original TEI alone and alongside its image files and manifest in a source ZIP. Readers should be able to inspect or reuse the recorded evidence. |
 
-An element's text can survive transformation even while its structure or witness attribution disappears. Compare a representative passage against the source and inspect ODD coverage for unfamiliar vocabulary. Resolve any consequential omission before publishing the edition. [OPM coverage](https://opm.e-editiones.org/guide/coverage/)
+*The Library Key* uses two original teaching witnesses. Its passage lets an editor verify a change of wording, an omitted sentence, a spelling change and an abbreviation against the corresponding images. Use this source as a fixture when changing the model. Separate rendering decisions are still needed for stand-off apparatus, new layouts, or richer image structures. [Sample source and facsimiles](../editions/the-library-key/) · [Processing-model tests](../tests/)
 
 ## Release acceptance
 

@@ -92,6 +92,12 @@ def _theme_style(name: str) -> str:
 
 def _visible_text(node: ET.Element) -> str:
     # Notes are not part of a paragraph excerpt. Retain text after an inline note.
+    if node.tag == TEI + "app":
+        lemma = node.find(TEI + "lem")
+        return _visible_text(lemma) if lemma is not None else ""
+    if node.tag == TEI + "choice":
+        selected = next((child for child in node if child.tag in {TEI+"reg", TEI+"corr", TEI+"expan"}), None)
+        return _visible_text(selected) if selected is not None else ""
     parts = [node.text or ""]
     for child in node:
         if child.tag != TEI + "note":
@@ -102,6 +108,9 @@ def _visible_text(node: ET.Element) -> str:
 
 def _preview(source: Path, edition: dict) -> str:
     """A typeset excerpt of the first section, with no external cover asset."""
+    if edition.get("facsimile_images"):
+        plate = f"editions/{edition['slug']}/{edition['facsimile_images'][0]}"
+        return f'<div class="preview plate-preview" style="{_theme_style(edition["theme"])}"><img alt="" src="{esc(plate)}"></div>'
     root = ET.parse(source)
     body = root.find(".//" + TEI + "body")
     head = body.find(".//" + TEI + "head") if body is not None else None
@@ -125,7 +134,7 @@ def _catalogue(editions: list[dict], output: Path) -> str:
     date_html = f' <span class="sep" aria-hidden="true">/</span> {esc(day)}' if day else ""
     content = f"""<article class="feature">
 {_preview(output / 'editions' / latest['slug'] / 'source.xml', latest)}
-<div class="feature-body"><p class="kicker">Latest publication{date_html}</p>
+<div class="feature-body"><p class="kicker">{esc(latest.get('genre') or 'Publication')}{date_html}</p>
 <h2 lang="{esc(latest['language'])}"><a href="{link}index.html">{esc(latest['title'])}</a></h2><p class="byline">{esc(latest['author'])}</p>
 <p class="summary">{esc(latest['description'])}</p>
 <div class="actions"><a class="button" href="{link}reading.html">Read edition <span aria-hidden="true">→</span></a>
@@ -137,7 +146,7 @@ def _catalogue(editions: list[dict], output: Path) -> str:
             detail = f" <span aria-hidden=\"true\">·</span> {esc(day)}" if day else ""
             items.append(f"""<li><h3 lang="{esc(edition['language'])}"><a href="editions/{esc(edition['slug'])}/index.html">{esc(edition['title'])}</a></h3>
 <p>{esc(edition['author'])}{detail}</p></li>""")
-        content += '<section class="list"><h2>Earlier publications</h2><ul>' + "".join(items) + "</ul></section>"
+        content += '<section class="list"><h2>More publications</h2><ul>' + "".join(items) + "</ul></section>"
     return f'<main id="main" class="wrap">{intro}{content}</main>'
 
 
@@ -168,13 +177,33 @@ def _record(edition: dict) -> str:
         publisher_mark = (f'<div class="publisher-mark"><img src="{esc(edition["logo"])}" '
                           f'alt="{esc(edition["logo_alt"])}"></div>')
     downloads = []
-    for label, use, name in DOWNLOADS:
+    formats = list(DOWNLOADS)
+    if edition.get("has_facsimiles"):
+        formats.extend([
+            ("Markdown with images (ZIP)", "Markdown and local image files", "edition-markdown.zip"),
+            ("TEI with images (ZIP)", "Source XML and local image files", "edition-source.zip"),
+        ])
+    for label, use, name in formats:
         downloads.append(f"""<li><a download href="{name}"><span><strong>{label}</strong><small>{use}</small></span>
 <span class="down" aria-hidden="true">↓</span></a></li>""")
+    reading_hint = ""
+    if edition.get("has_apparatus") or edition.get("has_choices") or edition.get("has_facsimiles"):
+        actions = []
+        if edition.get("has_apparatus"):
+            actions.append("Compare witness readings")
+        if edition.get("has_choices"):
+            actions.append("switch between edited and source forms")
+        if edition.get("has_facsimiles"):
+            actions.append("enlarge the facsimiles")
+        if len(actions) == 1:
+            hint = actions[0]
+        else:
+            hint = ", ".join(actions[:-1]) + " and " + actions[-1]
+        reading_hint = f'<p class="reading-hint">{hint[:1].upper() + hint[1:]} in the HTML reader.</p>'
     return f"""<main id="main" class="wrap record" style="{_theme_style(edition['theme'])}"><a class="back" href="../../index.html">← Catalogue</a>
 <div class="record-grid"><section class="record-main"><h1 lang="{esc(edition['language'])}">{esc(edition['title'])}</h1>
 <p class="byline">{esc(edition['author'])}</p><p class="summary">{esc(edition['description'])}</p>
-<a class="button" href="reading.html">Read edition <span aria-hidden="true">→</span></a></section>
+<a class="button" href="reading.html">Read edition <span aria-hidden="true">→</span></a>{reading_hint}</section>
 <aside class="downloads" aria-labelledby="downloads-heading"><h2 id="downloads-heading">Downloads</h2>
 <ul>{"".join(downloads)}</ul><a class="html-link" href="reading.html" download>Download standalone HTML</a></aside>
 <section class="record-info"><h2>Publication details</h2>{publisher_mark}<dl>{details}</dl>{source}</section></div></main>"""
@@ -183,7 +212,7 @@ def _record(edition: dict) -> str:
 def write_site(output: Path, editions: list[dict]) -> None:
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
-    ordered = sorted(editions, key=lambda ed: ed["title"].casefold())
+    ordered = sorted(editions, key=lambda ed: (not ed.get("has_facsimiles"), ed["title"].casefold()))
     ordered.sort(key=lambda ed: ed.get("date", ""), reverse=True)
     for edition in ordered:
         if not SAFE_ID.fullmatch(edition["slug"]):

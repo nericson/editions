@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="the-library-key" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>The Library Key</title>
+        <author>Editions Project</author>
+      </titleStmt>
+      <editionStmt><edition n="1.0">First edition</edition></editionStmt>
+      <publicationStmt>
+        <publisher>Editions Project</publisher>
+        <date when="2026-12-07">7 December 2026</date>
+        <availability><licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</licence></availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>The Editions Project composed this letter and typeset both witness sheets in 2026 for teaching. Clara and E. Dale are fictional. The CC0 dedication covers the text, editorial notes and both facsimile images.</p>
+      </sourceDesc>
+      <sourceDesc>
+        <listWit>
+          <witness xml:id="A" n="A" facs="#leaf-a">Loose sheet. A broad, cream-colored sheet set in serif type. The key is in a blue cup.</witness>
+          <witness xml:id="B" n="B" facs="#leaf-b">Copy slip. A ruled slip set in monospaced type. The key is in an oak box.</witness>
+        </listWit>
+      </sourceDesc>
+    </fileDesc>
+    <encodingDesc>
+      <variantEncoding method="parallel-segmentation" location="internal"/>
+      <editorialDecl><p>A supplies the wording of the edited letter. The edition expands the abbreviation for Thursday, regularizes the spelling of “shew,” and records B’s two substantive differences. The letter’s lineation follows the space available in each rendition.</p></editorialDecl>
+    </encodingDesc>
+    <profileDesc><langUsage><language ident="en">English</language></langUsage></profileDesc>
+  </teiHeader>
+  <facsimile>
+    <surface xml:id="leaf-a" n="A · Loose sheet">
+      <desc>Loose sheet (A). Original teaching witness typeset by the Editions Project in 2026, CC0 1.0.</desc>
+      <graphic url="facsimiles/witness-a.png" mimeType="image/png">
+        <desc>Cream-colored sheet bearing E. Dale’s letter to Clara in serif type. The key lies in the “blue cup,” followed by a sentence about a red ribbon.</desc>
+      </graphic>
+    </surface>
+    <surface xml:id="leaf-b" n="B · Copy slip">
+      <desc>Copy slip (B). Original teaching witness typeset by the Editions Project in 2026, CC0 1.0.</desc>
+      <graphic url="facsimiles/witness-b.png" mimeType="image/png">
+        <desc>Ruled slip bearing E. Dale’s letter to Clara in monospaced type. The “oak box” reading leads directly to the request about the map.</desc>
+      </graphic>
+    </surface>
+  </facsimile>
+  <text>
+    <body>
+      <div type="letter" xml:id="letter">
+        <head>The letter</head>
+        <p xml:id="key-letter" facs="#leaf-a #leaf-b">Dear Clara,<lb/> On <choice xml:id="thursday"><abbr>Thurs.</abbr><expan>Thursday</expan></choice> I shall leave the library key in the <app xml:id="container"><lem wit="#A">blue cup</lem><rdg wit="#B">oak box</rdg></app> beside the clock. <app xml:id="ribbon"><lem wit="#A">The red ribbon is tied to its bow.</lem><rdg wit="#B"/></app> Please <choice xml:id="shew"><orig>shew</orig><reg>show</reg></choice> the children the map before the lamps are lit. I marked the ford in pencil.</p>
+        <p>Yours,<lb/> E. Dale</p>
+      </div>
+      <div type="commentary" xml:id="editorial-note">
+        <head>Why print “blue cup”?</head>
+        <p>A cup and a box can both hold a key. The rest of the letter gives us no way to decide where Clara should look. For this edition I follow the loose sheet, A, as the copy-text. Open the two facsimiles at “beside the clock” to see how the copy slip, B, goes straight on to the request about the map.</p>
+        <p>The apparatus calls the ribbon sentence an omission in B. That describes what a reader sees when comparing B to A. A later writer might have supplied the sentence in A just as easily as a copyist might have skipped it in B. The witnesses in this exercise were composed together, so neither has chronological priority.</p>
+        <p>Both witnesses print “Thurs.” and “shew.” The expanded “Thursday” and modernized “show” come from the editor. Compare these two changes with “blue cup” and “oak box,” where the difference belongs to the witnesses themselves.</p>
+      </div>
+    </body>
+  </text>
+</TEI>

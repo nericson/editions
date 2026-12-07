@@ -168,3 +168,6 @@ dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 39rem) {
   .record-grid { grid-template-areas: "lead" "downloads" "info"; row-gap: 2rem; }
 }
+.plate-preview img { display: block; width: auto; max-width: 70%; height: clamp(17rem, 29vw, 23rem); object-fit: contain; filter: drop-shadow(.4rem .5rem .6rem #00172e80); transform: rotate(-3deg); }
+.reading-hint { font: 500 .94rem/1.6 var(--display); margin-top: 1rem; max-width: 55ch; }
+@media (max-width: 39rem) { .plate-preview { align-items: center; } .plate-preview img { height: 11.5rem; } }

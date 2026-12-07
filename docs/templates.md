@@ -23,6 +23,10 @@ The modern palette comes from the seminary’s visual identity standards. The se
 
 For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The bundled web subsets cover Latin text. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
 
+## Apparatus and plates
+
+All three themes apply their text, heading and note styles to critical editions. The reading text carries the lemma. Apparatus notes identify variant readings and their witnesses, and choice notes identify the forms the editor expanded, regularized or corrected. The print editions fit facsimile plates within the page. The standalone reader and EPUB carry the images for offline access. Use the Markdown-with-images download to keep its relative image links when moving a file. [Critical-edition design and encoding](critical-editions.md)
+
 ## Publisher identity
 
 Supply an approved institutional artwork file for a publication carrying the WLS imprint. Keep the original proportions and clear space of the approved logo. Place the authorized PNG alongside the edition’s `source.xml`, then set the filename and its concise text alternative in `edition.toml`.
