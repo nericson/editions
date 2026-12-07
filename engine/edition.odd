@@ -5,7 +5,7 @@
     <publicationStmt><p>Editions Project</p></publicationStmt>
     <sourceDesc><p>Inherits the teipublisher.odd distributed by e-editiones, CC BY 4.0,
     based on work of the TEI Consortium. This project changes division anchors,
-    heading levels, paragraph handling and the figure description.</p></sourceDesc>
+    heading levels and paragraph handling.</p></sourceDesc>
   </fileDesc></teiHeader>
   <text><body>
     <schemaSpec ident="editions" ns="http://www.tei-c.org/ns/1.0" source="teipublisher.odd" start="TEI">
@@ -30,17 +30,8 @@
         <model behaviour="block"/>
       </elementSpec>
       <elementSpec ident="p" mode="change">
-        <model predicate="ancestor::note and (parent::note and not(preceding-sibling::p) and not(following-sibling::p))" behaviour="inline"/>
+        <model predicate="parent::note and not(preceding-sibling::p) and not(following-sibling::p)" behaviour="inline"/>
         <model behaviour="paragraph" useSourceRendition="true"/>
-      </elementSpec>
-      <elementSpec ident="graphic" mode="change">
-        <model behaviour="graphic">
-          <param name="url" value="@url"/>
-          <param name="width" value="@width"/>
-          <param name="height" value="@height"/>
-          <param name="scale" value="@scale"/>
-          <param name="title" value="string((desc, ../figDesc, ../head)[1])"/>
-        </model>
       </elementSpec>
     </schemaSpec>
   </body></text>

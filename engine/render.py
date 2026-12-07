@@ -32,7 +32,6 @@ ENGINE = Path(__file__).resolve().parent
 FONTS = ENGINE.parent / "assets" / "fonts"
 ODD = ENGINE / "edition.odd"
 TEI = "{http://www.tei-c.org/ns/1.0}"
-XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 WEB_FONTS = {"Merriweather": "merriweather", "Raleway": "raleway"}
 
 
@@ -145,10 +144,42 @@ def _style_font(style, face, size, color):
         fonts.attrib.pop(qn("w:" + attr), None)
 
 
+def _word_bookmarks(doc):
+    # OPM emits an empty paragraph containing each point bookmark. Attach it
+    # to the following paragraph so a section anchor adds no white space.
+    aliases = {}
+    for i, start in enumerate(doc.element.body.iter(qn("w:bookmarkStart")), 1):
+        paragraph = start.getparent()
+        end = start.getnext()
+        if end is None or end.tag != qn("w:bookmarkEnd"):
+            continue
+        name = start.get(qn("w:name"))
+        alias = "ed_" + uuid5(NAMESPACE_URL, name).hex
+        aliases[name] = alias
+        start.set(qn("w:name"), alias)
+        start.set(qn("w:id"), str(i))
+        end.set(qn("w:id"), str(i))
+    for paragraph in list(doc.element.body.iter(qn("w:p"))):
+        next_p = paragraph.getnext()
+        if next_p is None or next_p.tag != qn("w:p"):
+            continue
+        contents = [child for child in paragraph if child.tag != qn("w:pPr")]
+        if contents and all(child.tag in (qn("w:bookmarkStart"), qn("w:bookmarkEnd")) for child in contents):
+            offset = int(next_p.find(qn("w:pPr")) is not None)
+            for child in reversed(contents):
+                next_p.insert(offset, child)
+            paragraph.getparent().remove(paragraph)
+    for link in doc.element.body.iter(qn("w:hyperlink")):
+        target = link.get(qn("w:anchor"))
+        if target in aliases:
+            link.set(qn("w:anchor"), aliases[target])
+
+
 def _word(data, output, metadata, entry, t):
     doc = Document(BytesIO(data))
     doc.core_properties.title = metadata.title[:255]
     doc.core_properties.author = metadata.creator[:255]
+    _word_bookmarks(doc)
     section = doc.sections[0]
     width, height = (8.5, 11) if t["page_size"] == "letter" else (5.83, 8.27)
     section.page_width, section.page_height = Inches(width), Inches(height)
@@ -166,8 +197,10 @@ def _word(data, output, metadata, entry, t):
         style.font.bold = t["heading_weight"] >= 600
         style.paragraph_format.first_line_indent = Pt(0)
         style.paragraph_format.keep_with_next = True
-    if "Footnote Text" in doc.styles:
-        _style_font(doc.styles["Footnote Text"], t["body_font"], 9.5, t["ink"])
+    for rule in doc.styles["Title"].element.iter(qn("w:bottom")):
+        rule.attrib.pop(qn("w:themeColor"), None)
+        rule.set(qn("w:color"), t["rule"].lstrip("#"))
+    _style_font(doc.styles["footnote text"], t["body_font"], 9.5, t["ink"])
     if "Hyperlink" in doc.styles:
         doc.styles["Hyperlink"].font.color.rgb = RGBColor.from_string(t["accent"].lstrip("#"))
         doc.styles["Hyperlink"].font.underline = True
