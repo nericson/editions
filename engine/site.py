@@ -44,7 +44,7 @@ def load_theme(name: str) -> dict:
         value = theme.get(key)
         if type(value) not in (float, int) or not (0 < value < float("inf")):
             raise ValueError(f"{path}: {key} must be a positive finite number")
-    for key, choices in (("page_size", ("letter", "a5")), ("paragraph_style", ("spaced", "indented"))):
+    for key, choices in (("page_size", ("letter", "a5", "trade-6x9")), ("paragraph_style", ("spaced", "indented"))):
         if theme.get(key) not in choices:
             raise ValueError(f"{path}: {key} must be one of {', '.join(choices)}")
     return theme

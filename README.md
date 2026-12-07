@@ -1,8 +1,8 @@
 # Editions
 
-Editions publishes a TEI source as **standalone HTML, Word, PDF, Markdown, and EPUB**, then places all five renditions and the source XML in a static catalogue. The default **WLS Modern** design pairs Merriweather reading text with Raleway headings, Midnight Blue titles, and Seminary Red accents. Two other templates provide a traditional scholarly setting and a grayscale proof.
+Editions publishes a TEI source as **standalone HTML, Word, PDF, Markdown, and EPUB**, then places all five renditions and the source XML in a static catalogue. The default **WLS Modern** design pairs Merriweather reading text with Raleway headings, Midnight Blue titles, and Seminary Red accents. Three additional templates cover traditional scholarly editions, grayscale proofs and the 6 × 9 inch Schoolbook setting of *Wisconsin Lutheran Quarterly*.
 
-[Open the publication catalogue](https://nericson.github.io/editions/) · [Explore the critical edition, *The Library Key*](https://nericson.github.io/editions/editions/the-library-key/) · [Read the prose specimen](https://nericson.github.io/editions/editions/reading-an-edition/)
+[Open the publication catalogue](https://nericson.github.io/editions/) · [Explore the critical edition, *The Library Key*](https://nericson.github.io/editions/editions/the-library-key/) · [Read the prose specimen](https://nericson.github.io/editions/editions/reading-an-edition/) · [Browse the separate WLQ journal site](https://nericson.github.io/wlq/)
 
 ## Specifications
 
@@ -11,6 +11,7 @@ Editions publishes a TEI source as **standalone HTML, Word, PDF, Markdown, and E
 | [Command-line edition specification](docs/edition-spec.md) | Determine what every edition must deliver and how to verify each format. |
 | [Critical editions](docs/critical-editions.md) | Encode witnesses, variant readings, editorial alternatives, and linked facsimile plates. |
 | [Templates and design tokens](docs/templates.md) | Choose a style or add a new one without changing the source text. |
+| [Wisconsin Lutheran Quarterly style](docs/wlq-style.md) | Set a journal contribution, compare print measurements with screen design, and check the [original WLQ specimen](https://nericson.github.io/wlq/style/). |
 | [Editorial and visual sources](docs/sources-and-style.md) | Distinguish WLS institutional requirements, academic editorial practice, and publication-design choices. |
 | [Publishing guide](docs/publishing.md) | Add or revise an edition, review it locally, deploy it on GitHub Pages, or restore a previous release. |
 

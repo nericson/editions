@@ -7,8 +7,11 @@ Choose the template when creating an edition. To restyle an existing edition, ch
 | `wls-modern` (default) | Merriweather body, Raleway headings. Midnight Blue headings, Arctic Blue text, Seminary Red links and Fawn Brown rules. | US Letter, 11 pt body, 0.9 in margins, space between paragraphs | General WLS-oriented editions, essays, working publications |
 | `scholarly-classic` | Liberation Serif for body and headings, warm dark brown titles, restrained dark red links | A5, 11 pt body, 0.72 in margins, indented paragraphs | Monographs and long-form historical reading |
 | `monochrome` | Liberation Serif body, Liberation Sans headings. Black text, charcoal links, gray rules. | US Letter, 12 pt body, 1 in margins, space between paragraphs | Photocopying, grayscale printing, larger proof text |
+| `wlq` | TeX Gyre Schola, centered uppercase article titles, italic bylines, charcoal ink on white | 6 × 9 in, 10 pt text, 18 pt first-line indents, 58 pt inside and 48 pt outside margins | *Wisconsin Lutheran Quarterly* journal contributions |
 
 The modern palette comes from the seminary’s visual identity standards. The serif text setting, responsive reading measure and print dimensions are decisions for these published editions. The project pairs the seminary’s primary web family, Raleway, with Merriweather as a sustained-reading face. Documents submitted as WLS coursework follow the paper or thesis requirements in the [institutional guidance](sources-and-style.md).
+
+The Quarterly has its own issue archive and publication workflow. Its specification describes the measured print source and the digital treatment of contents, departments and scholarly contributions. Compare the original specimen in five formats. [WLQ style](wlq-style.md) · [Journal archive](https://nericson.github.io/wlq/) · [Style specimen](https://nericson.github.io/wlq/style/)
 
 ## How the design travels
 
@@ -21,11 +24,11 @@ The modern palette comes from the seminary’s visual identity standards. The se
 | EPUB | Relative CSS settings for body, headings, links and paragraphs preserve reflow. Readers can override fonts and spacing. Latin and non-Latin text remain Unicode. |
 | Markdown | Rendering applications supply the typography. The Markdown design uses an opening title, author/edition line, section headings, paragraphs, emphasis, and footnote references and definitions. All house templates share that semantic representation. |
 
-For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The bundled web subsets cover Latin text. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
+For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The WLS Modern web subsets cover Latin text. WLQ packages its Schoolbook face with its reading files and names it in editable Word styles. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
 
 ## Apparatus and plates
 
-All three themes apply their text, heading and note styles to critical editions. The reading text carries the lemma. Apparatus notes identify variant readings and their witnesses, and choice notes identify the forms the editor expanded, regularized or corrected. The print editions fit facsimile plates within the page. The standalone reader and EPUB carry the images for offline access. Use the Markdown-with-images download to keep its relative image links when moving a file. [Critical-edition design and encoding](critical-editions.md)
+All four themes apply their text, heading and note styles to critical editions. The reading text carries the lemma. Apparatus notes identify variant readings and their witnesses, and choice notes identify the forms the editor expanded, regularized or corrected. The print editions fit facsimile plates within the page. The standalone reader and EPUB carry the images for offline access. Use the Markdown-with-images download to keep its relative image links when moving a file. [Critical-edition design and encoding](critical-editions.md)
 
 ## Publisher identity
 
@@ -43,7 +46,7 @@ The catalogue record displays the supplied mark with the publication details. Th
 1. Copy [wls-modern.json](../themes/wls-modern.json) to `themes/<template-id>.json`. Use a lowercase, hyphenated filename and set the same `id` inside it. Give it a readable `name`.
 2. Set `ink`, `accent`, `paper`, `rule` and `heading_color` with six-digit hex colors. Test links and text on the paper color. Aim for a contrast of at least 4.5:1 for normal text and 3:1 for large text. Decorative rules may be lighter.
 3. Set `body_font` and `heading_font` to one family name each. List alternate families in the two CSS fallback fields. Set `heading_weight`, `body_pt`, `line_height` (a multiplier) and `measure_ch` (a nominal reading width). Use `spaced` or `indented` for `paragraph_style`.
-4. Choose `letter` or `a5` for `page_size` and supply a positive `margin_in`. Check small trim sizes with long headings, long words, notes, and non-Latin text. Additional page sizes or redistributable font families require corresponding renderer support.
+4. Choose `letter`, `a5` or `trade-6x9` for `page_size` and supply a positive `margin_in`. Check small trim sizes with long headings, long words, notes, and non-Latin text. Additional page sizes or redistributable font families require corresponding renderer support.
 5. Select the new ID in a sample manifest, then run `python editions.py build --include-drafts`. Inspect a narrow browser viewport, a Word editing session, the PDF at print size, the Markdown source, and an EPUB reader with different font settings. Follow the [release checks](edition-spec.md) and retain the same source identifiers when introducing a style.
 
 The template controls presentation. Place structural choices such as alternate readings, page breaks, translations or apparatus markup in the edition’s TEI and processing model. Preserve those distinctions when a reader changes fonts or a publisher changes template.

@@ -49,6 +49,11 @@
         </modelSequence>
         <model behaviour="inline" useSourceRendition="true"/>
       </elementSpec>
+      <elementSpec ident="quote" mode="change">
+        <model predicate="ancestor::p or ancestor::cell or ancestor::cit" behaviour="inline" cssClass="inline-quote" useSourceRendition="true"/>
+        <model output="docx" predicate="$parameters?wlq" behaviour="block" cssClass="Quote" useSourceRendition="true"/>
+        <model behaviour="block" cssClass="block-quote" useSourceRendition="true"/>
+      </elementSpec>
       <elementSpec ident="p" mode="change">
         <model predicate="parent::note and not(preceding-sibling::p) and not(following-sibling::p)" behaviour="inline"/>
         <model behaviour="paragraph" useSourceRendition="true"/>

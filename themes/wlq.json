@@ -1,0 +1,20 @@
+{
+  "id": "wlq",
+  "name": "Wisconsin Lutheran Quarterly",
+  "ink": "#231F20",
+  "accent": "#231F20",
+  "paper": "#FFFFFF",
+  "rule": "#8F8988",
+  "heading_color": "#231F20",
+  "body_font": "TeX Gyre Schola",
+  "heading_font": "TeX Gyre Schola",
+  "body_fallback": "'Century Schoolbook', Georgia, 'Noto Serif', serif",
+  "heading_fallback": "'Century Schoolbook', Georgia, 'Noto Serif', serif",
+  "body_pt": 10,
+  "line_height": 1.55,
+  "measure_ch": 65,
+  "page_size": "trade-6x9",
+  "margin_in": 0.75,
+  "heading_weight": 400,
+  "paragraph_style": "indented"
+}

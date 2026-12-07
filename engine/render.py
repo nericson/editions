@@ -26,6 +26,7 @@ from opm.project import Project
 from opm.transform import transform_node
 import typst
 
+from . import wlq
 from .critical_reader import enhance_reader
 from .facsimile import (copy_facsimiles, embed_facsimiles, finish_pdf_facsimiles,
                         finish_word_facsimiles, project_facsimiles, read_facsimiles)
@@ -103,6 +104,10 @@ def _reader(module, root, metadata, entry, theme, plates):
     fragment = transform_node(module, text_node, apply_template=False,
                               parameters={"publication-heading-offset": "yes"})
     content = html.document_fromstring(fragment).find("body")
+    if theme["id"] == "wlq":
+        opening = content.xpath('(.//div[contains(concat(" ", @class, " "), " tei-body ")]//p[contains(concat(" ", @class, " "), " tei-p ")])[1]')
+        if opening:
+            opening[0].set("class", opening[0].get("class", "") + " wlq-opening")
     embed_facsimiles(content, plates)
     notes = content.xpath('.//dl[contains(concat(" ",normalize-space(@class)," "), " footnote ")]')
     if notes:
@@ -116,11 +121,15 @@ def _reader(module, root, metadata, entry, theme, plates):
            f"--heading:'{t['heading_font']}',{t['heading_fallback']}; }}\n"
            f"main {{font-size: max(1.05rem, {t['body_pt'] / 10:.2f}rem);}}\n"
            + _font_css(t) + module.ODD_GENERATED_CSS + _type_css(t) + (ENGINE / "read.css").read_text())
+    if t["id"] == "wlq":
+        css += wlq.font_css(standalone=True) + (ENGINE / "wlq.css").read_text()
     byline = escape(metadata.creator)
     rights = escape(entry["rights"])
     if entry["rights_url"]:
         rights = f'<a href="{escape(entry["rights_url"], quote=True)}">{rights}</a>'
     imprint = escape(_imprint(entry))
+    if entry.get("journal_citation"):
+        imprint = escape(entry["journal_citation"]) + "<br>" + imprint
     logo = ""
     if entry.get("_logo_path"):
         src = base64.b64encode(entry["_logo_path"].read_bytes()).decode()
@@ -186,10 +195,12 @@ def _word(data, output, metadata, entry, t, plates):
     doc.core_properties.author = metadata.creator[:255]
     _word_bookmarks(doc)
     section = doc.sections[0]
-    width, height = (8.5, 11) if t["page_size"] == "letter" else (5.83, 8.27)
+    width, height = {"letter": (8.5, 11), "a5": (5.83, 8.27), "trade-6x9": (6, 9)}[t["page_size"]]
     section.page_width, section.page_height = Inches(width), Inches(height)
     margin = Inches(t["margin_in"])
     section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = margin
+    if t["id"] == "wlq":
+        wlq.word_geometry(section, doc)
     finish_word_facsimiles(doc, plates)
     normal = doc.styles["Normal"]
     _style_font(normal, t["body_font"], t["body_pt"], t["ink"])
@@ -213,6 +224,7 @@ def _word(data, output, metadata, entry, t, plates):
     marker = doc.paragraphs[0] if doc.paragraphs else doc.add_paragraph()
     marker.insert_paragraph_before(metadata.title, style="Title")
     byline = metadata.creator
+    credit = None
     if byline:
         credit = marker.insert_paragraph_before(byline)
         credit.paragraph_format.keep_with_next = True
@@ -238,11 +250,14 @@ def _word(data, output, metadata, entry, t, plates):
         colophon._p.append(link)
     doc.core_properties.language = entry["language"]
     doc.core_properties.version = entry["version"][:255]
-    footer = section.footer.paragraphs[0]
-    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    field = OxmlElement("w:fldSimple")
-    field.set(qn("w:instr"), "PAGE")
-    footer._p.append(field)
+    if t["id"] == "wlq":
+        wlq.word_article(doc, section, credit, entry, entry["journal_citation"] or _imprint(entry))
+    else:
+        footer = section.footer.paragraphs[0]
+        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), "PAGE")
+        footer._p.append(field)
     doc.save(output)
 
 
@@ -291,15 +306,33 @@ def _pdf(module, root, output, meta, entry, theme, plates):
                     "lang": meta.language.split("-")[0], "imprint": _imprint(entry),
                     "rights": entry["rights"], "rights_url": entry["rights_url"],
                     "title": meta.title, "author": meta.creator}
+        settings["trim"] = theme["page_size"]
         for key in ("body_pt", "line_height", "ink", "accent", "rule", "heading_color"):
             settings[key] = str(theme[key])
-        book = (ENGINE / "book.typ").read_text() + "\n" + module.ODD_GENERATED_TYPST + "\n" + content
+        layout = "book-title.typ"
+        font_paths = [tmp]
+        if theme["id"] == "wlq":
+            layout = "wlq.typ"
+            font_paths.append(str(FONTS))
+            settings.update(running_title=entry["running_title"], first_page=str(entry["first_page"]),
+                            citation=entry["journal_citation"] or _imprint(entry))
+            content += """
+#block(above: 12pt)[
+  #set text(size: 8pt)
+  #set par(first-line-indent: 0pt)
+  #cfg.imprint #linebreak()
+  #if cfg.rights_url == "" { cfg.rights } else { link(cfg.rights_url, cfg.rights) }
+  #if cfg.logo != "" [#linebreak()#box(width: 1.65in, height: .55in)[#image(cfg.logo, width: 100%, height: 100%, fit: "contain", alt: cfg.logo_alt)]]
+]
+"""
+        book = "\n".join(((ENGINE / "book.typ").read_text(), (ENGINE / layout).read_text(),
+                          module.ODD_GENERATED_TYPST, content))
         script = Path(tmp) / "edition.typ"
         script.write_text(book, encoding="utf-8")
-        typst.compile(script, output=output, root=tmp, sys_inputs=settings, font_paths=[tmp])
+        typst.compile(script, output=output, root=tmp, sys_inputs=settings, font_paths=font_paths)
 
 
-def _epub_finish(data, meta, entry, plates):
+def _epub_finish(data, meta, entry, plates, journal=False):
     """Supply edition fields and preserve plate descriptions in the packaged XHTML."""
     opf = "{http://www.idpf.org/2007/opf}"
     dc = "{http://purl.org/dc/elements/1.1/}"
@@ -314,6 +347,10 @@ def _epub_finish(data, meta, entry, plates):
                 if entry.get("_logo_path"):
                     etree.SubElement(doc.find(opf + "manifest"), opf + "item", id="edition-publisher-logo",
                                      href="assets/publisher.png", attrib={"media-type": "image/png"})
+                if journal:
+                    for path in wlq.FONT_FILES:
+                        etree.SubElement(doc.find(opf + "manifest"), opf + "item", id=path.stem,
+                                         href="fonts/" + path.name, attrib={"media-type": "font/otf"})
                 md = doc.find(opf + "metadata")
                 for key in ("publisher", "date", "rights"):
                     etree.SubElement(md, dc + key).text = entry[key]
@@ -323,7 +360,13 @@ def _epub_finish(data, meta, entry, plates):
                 body = doc.find(xhtml + "body")
                 body.clear()
                 etree.SubElement(body, xhtml + "h1").text = meta.title
-                etree.SubElement(body, xhtml + "p").text = meta.creator
+                credit = etree.SubElement(body, xhtml + "p")
+                credit.text = meta.creator
+                if journal:
+                    body.set("class", "wlq-title")
+                    credit.set("class", "wlq-byline")
+                    if entry["journal_citation"]:
+                        etree.SubElement(body, xhtml + "p").text = entry["journal_citation"]
                 etree.SubElement(body, xhtml + "p").text = _imprint(entry)
                 rights = etree.SubElement(body, xhtml + "p")
                 if entry["rights_url"]:
@@ -343,6 +386,9 @@ def _epub_finish(data, meta, entry, plates):
                             break
                 payload = etree.tostring(doc, encoding="utf-8", xml_declaration=True)
             dst.writestr(item, payload)
+        if journal:
+            for path in wlq.FONT_FILES:
+                dst.write(path, "OEBPS/fonts/" + path.name, compress_type=ZIP_DEFLATED)
         if entry.get("_logo_path"):
             dst.writestr("OEBPS/assets/publisher.png", entry["_logo_path"].read_bytes(), compress_type=ZIP_DEFLATED)
     return result.getvalue()
@@ -355,6 +401,14 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
     entry = load_edition(source.parent) if entry is None else entry
     if entry.get("logo"):
         entry = {**entry, "_logo_path": source.parent / entry["logo"]}
+    journal = theme["id"] == "wlq"
+    if journal:
+        source_fields = wlq.article_metadata(root, entry["title"])
+        entry = {**entry, "running_title": entry.get("running_title") or source_fields["running_title"],
+                 "journal_citation": entry.get("journal_citation") or source_fields["citation"],
+                 "first_page": entry.get("first_page", 1)}
+        if type(entry["first_page"]) is not int or entry["first_page"] < 1:
+            raise ValueError("first_page must be a positive integer")
     meta = _metadata(root, entry)
     plates = read_facsimiles(root, source.parent)
     root, scholarly = prepare_scholarly(root)
@@ -366,15 +420,25 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
 
     reader = _reader(modules["web"], root, meta, entry, theme, plates)
     (output / "reading.html").write_text(enhance_reader(reader, scholarly, plates), encoding="utf-8")
-    word = transform_node(modules["docx"], root, parameters={"input_path": str(source.resolve())})
+    word_params = {"input_path": str(source.resolve())}
+    if journal:
+        word_params["wlq"] = "yes"
+    word = transform_node(modules["docx"], root, parameters=word_params)
     _word(word, output / "edition.docx", meta, entry, theme, plates)
     _pdf(modules["typst"], root, output / "edition.pdf", meta, entry, theme, plates)
 
-    md = transform_node(modules["markdown"], root, parameters={"publication-heading-offset": "yes"})
+    if journal:
+        md = wlq.markdown(modules["markdown"], root)
+    else:
+        md = transform_node(modules["markdown"], root, parameters={"publication-heading-offset": "yes"})
     # Quote plain-text header metadata in Markdown syntactic positions.
     def md_literal(value):
         return re.sub(r"([\\\x60*_\[\]<>#!|])", r"\\\1", value)
     byline = md_literal(meta.creator)
+    if journal:
+        byline = "*" + byline + "*"
+        if entry["journal_citation"]:
+            byline += "\n\n" + md_literal(entry["journal_citation"])
     rights = md_literal(entry["rights"])
     if entry["rights_url"]:
         rights = f'[{rights}](<{entry["rights_url"]}>)'
@@ -396,8 +460,11 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
         split = f"@xml:id='{gallery_id}'"
         chapters = f"{matter}[not(div) or *[not(self::div)]] | {divisions}[not({split})] | {divisions}[{split}]/div"
     epub_module = modules["epub"]
+    epub_css = _type_css(theme) + "\nimg { max-width: 100%; height: auto; }"
+    if journal:
+        epub_css += wlq.font_css(standalone=False) + (ENGINE / "wlq.css").read_text().split("@media print")[0]
     epub = build_epub(epub_module, root, chunking=ChunkingConfig(xpath=chapters),
                       odd_css=epub_module.ODD_GENERATED_CSS,
-                      project_css=_type_css(theme) + "\nimg { max-width: 100%; height: auto; }",
+                      project_css=epub_css,
                       input_path=source.resolve(), metadata=meta)
-    (output / "edition.epub").write_bytes(_epub_finish(epub, meta, entry, plates))
+    (output / "edition.epub").write_bytes(_epub_finish(epub, meta, entry, plates, journal))
