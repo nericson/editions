@@ -7,11 +7,12 @@ Choose the template when creating an edition. To restyle an existing edition, ch
 | `wls-modern` (default) | Merriweather body, Raleway headings. Midnight Blue headings, Arctic Blue text, Seminary Red links and Fawn Brown rules. | US Letter, 11 pt body, 0.9 in margins, space between paragraphs | General WLS-oriented editions, essays, working publications |
 | `scholarly-classic` | Liberation Serif for body and headings, warm dark brown titles, restrained dark red links | A5, 11 pt body, 0.72 in margins, indented paragraphs | Monographs and long-form historical reading |
 | `monochrome` | Liberation Serif body, Liberation Sans headings. Black text, charcoal links, gray rules. | US Letter, 12 pt body, 1 in margins, space between paragraphs | Photocopying, grayscale printing, larger proof text |
-| `wlq` | TeX Gyre Schola, centered uppercase article titles, italic bylines, charcoal ink on white | 6 × 9 in, 10 pt text, 18 pt first-line indents, 58 pt inside and 48 pt outside margins | *Wisconsin Lutheran Quarterly* journal contributions |
+| `wlq-folio` | Spectral reading text and display titles, Source Sans 3 for publication details, Midnight Blue headings and Seminary Red accents | 6 × 9 in, 11 pt body, 54 pt inside and 44 pt outside margins | New issues of *Wisconsin Lutheran Quarterly* and freshly typeset archival articles |
+| `wlq` | TeX Gyre Schola, centered uppercase article titles, italic bylines, charcoal ink on white | 6 × 9 in, 10 pt text, 18 pt first-line indents, 58 pt inside and 48 pt outside margins | Quarterly articles requiring the earlier Schoolbook layout |
 
 The modern palette comes from the seminary’s visual identity standards. The serif text setting, responsive reading measure and print dimensions are decisions for these published editions. The project pairs the seminary’s primary web family, Raleway, with Merriweather as a sustained-reading face. Documents submitted as WLS coursework follow the paper or thesis requirements in the [institutional guidance](sources-and-style.md).
 
-The Quarterly has its own issue archive and publication workflow. Its specification describes the measured print source and the digital treatment of contents, departments and scholarly contributions. Compare the original specimen in five formats. [WLQ style](wlq-style.md) · [Journal archive](https://nericson.github.io/wlq/) · [Style specimen](https://nericson.github.io/wlq/style/)
+The Quarterly publishes complete HTML articles and downloads through its own issue archive. WLQ Folio is the journal’s current publication design. The Schoolbook specification records measurements for the earlier setting. [WLQ Folio](wlq-folio.md) · [Schoolbook specification](wlq-style.md) · [Journal archive](https://nericson.github.io/wlq/) · [Current five-format specimen](https://nericson.github.io/wlq/style/)
 
 ## How the design travels
 
@@ -24,11 +25,11 @@ The Quarterly has its own issue archive and publication workflow. Its specificat
 | EPUB | Relative CSS settings for body, headings, links and paragraphs preserve reflow. Readers can override fonts and spacing. Latin and non-Latin text remain Unicode. |
 | Markdown | Rendering applications supply the typography. The Markdown design uses an opening title, author/edition line, section headings, paragraphs, emphasis, and footnote references and definitions. All house templates share that semantic representation. |
 
-For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The WLS Modern web subsets cover Latin text. WLQ packages its Schoolbook face with its reading files and names it in editable Word styles. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
+For mixed scripts, let the system select a Unicode fallback where the primary face lacks a glyph. Verify polytonic Greek, Hebrew pointing and right-to-left order on the actual source in every delivery format that will carry them. The WLS Modern web subsets cover Latin text. The two journal settings pair their distributed reading fonts with editable Word styles. On an editing machine, install the typefaces named by the selected setting. Each license and its upstream distribution are recorded under [assets/fonts](../assets/fonts/SOURCES.md).
 
 ## Apparatus and plates
 
-All four themes apply their text, heading and note styles to critical editions. The reading text carries the lemma. Apparatus notes identify variant readings and their witnesses, and choice notes identify the forms the editor expanded, regularized or corrected. The print editions fit facsimile plates within the page. The standalone reader and EPUB carry the images for offline access. Use the Markdown-with-images download to keep its relative image links when moving a file. [Critical-edition design and encoding](critical-editions.md)
+All themes apply their text, heading and note styles to critical editions. The reading text carries the lemma. Apparatus notes identify variant readings and their witnesses, and choice notes identify the forms the editor expanded, regularized or corrected. The print editions fit facsimile plates within the page. The standalone reader and EPUB carry the images for offline access. Use the Markdown-with-images download to keep its relative image links when moving a file. [Critical-edition design and encoding](critical-editions.md)
 
 ## Publisher identity
 

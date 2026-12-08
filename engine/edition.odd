@@ -49,6 +49,12 @@
         </modelSequence>
         <model behaviour="inline" useSourceRendition="true"/>
       </elementSpec>
+      <elementSpec ident="foreign" mode="change">
+        <model output="typst" predicate="$parameters?wlq-folio and @xml:lang=('he','hbo')"
+               behaviour="inline" cssClass="folio-hebrew" useSourceRendition="true"/>
+        <model output="typst" predicate="$parameters?wlq-folio" behaviour="inline" cssClass="folio-foreign" useSourceRendition="true"/>
+        <model behaviour="inline"/>
+      </elementSpec>
       <elementSpec ident="quote" mode="change">
         <model predicate="ancestor::p or ancestor::cell or ancestor::cit" behaviour="inline" cssClass="inline-quote" useSourceRendition="true"/>
         <model output="docx" predicate="$parameters?wlq" behaviour="block" cssClass="Quote" useSourceRendition="true"/>
