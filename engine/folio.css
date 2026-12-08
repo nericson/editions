@@ -1,0 +1,48 @@
+/* WLQ Folio, article and ebook layouts. Text remains in source order. */
+body { color: #273739; line-height: 1.62; }
+body, .tei-p { font-family: Spectral, Georgia, "Noto Serif", serif; }
+.shell { width: 65ch; max-width: calc(100% - 2.6rem); }
+nav { border-bottom: 1px solid #a88b69; }
+nav .shell { font: 600 .89rem/1.4 "Source Sans 3", system-ui, sans-serif; }
+nav a { color: #002140; text-decoration-color: #a88b69; }
+main { font-size: 1.125rem; font-size: clamp(1.1rem, 1.04rem + .26vw, 1.24rem); }
+.title, .wlq-title { text-align: start; }
+.wlq-title { padding-top: 1.5em; }
+h1, h2 { border-bottom: 0; padding-bottom: 0; }
+.title { border: 0; margin: 0 0 2.4em; padding: 0; }
+.title::before, .wlq-title::before { content: ""; display: block; width: 100%; height: 3px; background: #a88b69;
+  background: linear-gradient(to right,#830b0d 0 2.2rem,transparent 2.2rem),
+              linear-gradient(to right,#a88b69,#a88b69) center / 100% 1px no-repeat; }
+.title h1, .wlq-title h1 { font: 400 2.65em/1.02 Spectral, Georgia, serif;
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+  color: #002140; letter-spacing: -.045em; margin: .48em 0 .27em; text-wrap: balance; }
+.title .folio-citation, .wlq-title .folio-citation, .colophon p {
+  font: 600 .78em/1.42 "Source Sans 3", system-ui, sans-serif; }
+.title .folio-citation, .wlq-title .folio-citation { color: #830b0d; margin: 1.05rem 0 0; }
+.title p:last-child, .wlq-byline { font: italic 1.08em/1.45 Spectral, Georgia, serif; color:#273739; }
+h2,h3,h4 { color:#002140; text-align:start; }
+h2.tei-head { font-size: 1.48em; font-weight: 600; line-height:1.15; margin:1.5em 0 .48em; letter-spacing:-.025em; }
+h3.tei-head { font-size: 1.16em; font-weight:600; line-height:1.28; margin:1.32em 0 .4em; }
+.tei-p { margin:0; text-align:start; }
+.tei-p + .tei-p { margin-top:.34em; text-indent:1.2em; }
+.block-quote, blockquote { font-size:.95em; margin:1.2em 0 1.2em 1.05em;
+  padding-left:1.05em; padding-right:.5em; border-left:2px solid #a88b69; }
+.block-quote .tei-p { text-indent:0; }
+.footnote { font-size:.88em; line-height:1.48; }
+.fn-number { font-family:"Source Sans 3",system-ui,sans-serif; color:#830b0d; }
+.colophon { border-color:#a88b69; }
+a { text-decoration-color:#830b0d; }
+.tei-foreign { font-style:italic; }
+[lang|="el"], [lang|="grc"] { font-family: "Noto Serif", Georgia, serif; }
+[lang|="he"], [lang|="hbo"] { font-family: "Noto Serif Hebrew", "SBL Hebrew", "David", serif; font-style:normal; }
+sup, sub { line-height:0; }
+img { max-width:100%; height:auto; }
+@media print {
+  @page { size:6in 9in; margin:58pt 44pt 54pt 54pt; }
+  @page :left { margin-left:44pt; margin-right:54pt; }
+  body { background:#fff; }
+  main { font-size:11pt; line-height:1.32; }
+  .shell { width:100%; max-width:100%; }
+  .title h1 { font-size:26pt; }
+  .title::before { border-top:1px solid #a88b69; }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "wlq-folio",
+  "name": "WLQ Folio",
+  "ink": "#273739",
+  "accent": "#830B0D",
+  "paper": "#F9F7F1",
+  "rule": "#A88B69",
+  "heading_color": "#002140",
+  "body_font": "Spectral",
+  "heading_font": "Spectral",
+  "body_fallback": "Georgia, 'Noto Serif', serif",
+  "heading_fallback": "Georgia, 'Noto Serif', serif",
+  "body_pt": 11,
+  "line_height": 1.62,
+  "measure_ch": 65,
+  "page_size": "trade-6x9",
+  "margin_in": 0.75,
+  "heading_weight": 600,
+  "paragraph_style": "indented"
+}

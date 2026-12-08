@@ -1,4 +1,6 @@
-# Wisconsin Lutheran Quarterly
+# Wisconsin Lutheran Quarterly · Schoolbook setting
+
+The journal uses WLQ Folio for its current site and newly typeset editions. Editors can select this Schoolbook setting when reproducing the earlier interior. [Current WLQ Folio design](wlq-folio.md)
 
 Select `theme = "wlq"` in an edition’s `edition.toml` for the Quarterly’s single-column, Schoolbook-style reading design. This profile takes its measurements from an editor-supplied *Wisconsin Lutheran Quarterly* interior proof. Page references below identify the source of a design decision. The first page supplied is the contents page. Exterior cover design would require a separate specimen.
 
