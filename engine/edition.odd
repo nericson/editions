@@ -61,6 +61,7 @@
         <model behaviour="block" cssClass="block-quote" useSourceRendition="true"/>
       </elementSpec>
       <elementSpec ident="p" mode="change">
+        <model output="typst" predicate="$parameters?octavo and count(*) = 1 and seg[@type='sig'] and not(text()[normalize-space()])" behaviour="omit"/>
         <model predicate="parent::note and not(preceding-sibling::p) and not(following-sibling::p)" behaviour="inline"/>
         <model behaviour="paragraph" useSourceRendition="true"/>
       </elementSpec>

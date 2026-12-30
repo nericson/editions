@@ -32,5 +32,31 @@ class ParallelReader(unittest.TestCase):
                 self.assertEqual(wanted,actual)
             with zipfile.ZipFile(dest/'parallel-source.zip') as z:
                 self.assertIsNone(z.testzip())
+                self.assertEqual(z.read("cover.jpg"), (source/"cover.jpg").read_bytes())
                 self.assertEqual(len([k for k in z.namelist() if k.endswith('.webp')]),46)
             self.assertIn('through us all! Amen.',(dest/'english.txt').read_text())
+
+    def test_print_layout(self):
+        from subprocess import check_output
+        from editions import SITE
+        pdf = SITE / 'editions/pieper-reconstruction/edition.pdf'
+        pages = check_output(['pdftotext', '-layout', str(pdf), '-'], text=True).split('\f')
+        self.assertIn('Reconstruction', pages[0])
+        self.assertFalse(pages[1].strip())
+        self.assertIn('GPT-Astra 6.3', pages[2])
+        self.assertIn('Contents', pages[3])
+        self.assertIn('Historical Introduction', pages[4])
+        self.assertIn('Note on the Text', pages[5])
+        self.assertIn('After the War', pages[6])
+        text = ' '.join(' '.join(pages[6:]).split())
+        self.assertIn('(John 3:19 ET)', text)
+        self.assertIn('(Isa 52:1, 7)', text)
+        self.assertIn('(Isa 40:9–11)', text)
+        self.assertTrue(text.endswith('through us all! Amen.'))
+        self.assertNotIn('…', text)
+        src = (pdf.parent / 'source.xml').read_text()
+        count = src.count('.\u00a0.\u00a0.')
+        self.assertGreater(count, 0)
+        self.assertEqual(sum(' '.join(line.split()).count('. . .')
+                             for page in pages[6:] for line in page.splitlines()), count)
+        self.assertNotIn('pending scholarly review', ' '.join(pages))

@@ -170,7 +170,9 @@ def _record(edition: dict) -> str:
 <span class="down" aria-hidden="true">↓</span></a></li>""")
     reading_hint = ""
     if edition.get("parallel"):
-        reading_hint = '<p class="reading-hint"><a href="reading.html">Read continuous English</a> · <a href="edition.pdf">English PDF</a></p><p class="reading-hint">Transcription and translation by ChatGPT. This reading edition awaits scholarly review.</p>'
+        reading_hint = '<p class="reading-hint"><a href="reading.html">Read continuous English</a> · <a href="edition.pdf">English PDF</a></p>'
+        if credit := edition.get("translation_credit"):
+            reading_hint += f'<p class="reading-hint">{esc(credit)}.</p>'
         for label, use, name in (("German text","Continuous transcription","german.txt"),("German TEI","Transcription with page links","german.xml"),("Parallel sources","Both texts and 46 scans · ZIP","parallel-source.zip")):
             downloads.append(f'<li><a download href="{name}"><span><strong>{label}</strong><small>{use}</small></span><span class="down" aria-hidden="true">↓</span></a></li>')
     primary = "parallel.html" if edition.get("parallel") else "reading.html"
