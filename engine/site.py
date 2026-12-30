@@ -63,13 +63,14 @@ def display_date(value: str) -> str:
 
 
 def shell(title: str, body: str, base: str, description: str) -> str:
+    readers = f'<a href="{base}readers/index.html">Parallel readers</a>' if (ROOT/"assets/readers/index.html").exists() else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · Editions</title><meta name="description" content="{esc(description)}">
 <link rel="stylesheet" href="{base}assets/site.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap mast-inner"><a class="mast-name" href="{base}index.html">Editions</a>
-<nav aria-label="Main navigation"><a href="{base}index.html">Catalogue</a><a href="{REPOSITORY}#publishing">Publishing guide</a></nav></div></header>
+<nav aria-label="Main navigation"><a href="{base}index.html">Catalogue</a>{readers}<a class="guide" href="{REPOSITORY}#publishing">Publishing guide</a></nav></div></header>
 {body}
 <footer><div class="wrap foot-inner"><a href="{base}index.html" class="foot-name">Editions</a><a href="{REPOSITORY}">Project &amp; specifications</a></div></footer>
 </body></html>
@@ -130,6 +131,7 @@ def _catalogue(editions: list[dict], output: Path) -> str:
         return '<main id="main" class="wrap">' + intro + '<p>The first publication will appear here.</p></main>'
     latest, *others = editions
     link = f"editions/{esc(latest['slug'])}/"
+    reader = "parallel.html" if latest.get("parallel") else "reading.html"
     day = display_date(latest.get("date", ""))
     date_html = f' <span class="sep" aria-hidden="true">/</span> {esc(day)}' if day else ""
     content = f"""<article class="feature">
@@ -137,7 +139,7 @@ def _catalogue(editions: list[dict], output: Path) -> str:
 <div class="feature-body"><p class="kicker">{esc(latest.get('genre') or 'Publication')}{date_html}</p>
 <h2 lang="{esc(latest['language'])}"><a href="{link}index.html">{esc(latest['title'])}</a></h2><p class="byline">{esc(latest['author'])}</p>
 <p class="summary">{esc(latest['description'])}</p>
-<div class="actions"><a class="button" href="{link}reading.html">Read edition <span aria-hidden="true">→</span></a>
+<div class="actions"><a class="button" href="{link}{reader}">Read edition <span aria-hidden="true">→</span></a>
 <a class="plain-action" href="{link}index.html">Details &amp; downloads</a></div></div></article>"""
     if others:
         items = []
@@ -187,6 +189,12 @@ def _record(edition: dict) -> str:
         downloads.append(f"""<li><a download href="{name}"><span><strong>{label}</strong><small>{use}</small></span>
 <span class="down" aria-hidden="true">↓</span></a></li>""")
     reading_hint = ""
+    if edition.get("parallel"):
+        reading_hint = '<p class="reading-hint"><a href="reading.html">Read continuous English</a> · <a href="edition.pdf">English PDF</a></p><p class="reading-hint">Transcription and translation by ChatGPT. This reading edition awaits scholarly review.</p>'
+        for label, use, name in (("German text","Continuous transcription","german.txt"),("German TEI","Transcription with page links","german.xml"),("Parallel sources","Both texts and 46 scans · ZIP","parallel-source.zip")):
+            downloads.append(f'<li><a download href="{name}"><span><strong>{label}</strong><small>{use}</small></span><span class="down" aria-hidden="true">↓</span></a></li>')
+    primary = "parallel.html" if edition.get("parallel") else "reading.html"
+    action = "Open parallel reader" if edition.get("parallel") else "Read edition"
     if edition.get("has_apparatus") or edition.get("has_choices") or edition.get("has_facsimiles"):
         actions = []
         if edition.get("has_apparatus"):
@@ -203,7 +211,7 @@ def _record(edition: dict) -> str:
     return f"""<main id="main" class="wrap record" style="{_theme_style(edition['theme'])}"><a class="back" href="../../index.html">← Catalogue</a>
 <div class="record-grid"><section class="record-main"><h1 lang="{esc(edition['language'])}">{esc(edition['title'])}</h1>
 <p class="byline">{esc(edition['author'])}</p><p class="summary">{esc(edition['description'])}</p>
-<a class="button" href="reading.html">Read edition <span aria-hidden="true">→</span></a>{reading_hint}</section>
+<a class="button" href="{primary}">{action} <span aria-hidden="true">→</span></a>{reading_hint}</section>
 <aside class="downloads" aria-labelledby="downloads-heading"><h2 id="downloads-heading">Downloads</h2>
 <ul>{"".join(downloads)}</ul><a class="html-link" href="reading.html" download>Download standalone HTML</a></aside>
 <section class="record-info"><h2>Publication details</h2>{publisher_mark}<dl>{details}</dl>{source}</section></div></main>"""
@@ -212,6 +220,9 @@ def _record(edition: dict) -> str:
 def write_site(output: Path, editions: list[dict]) -> None:
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
+    readers = output/"assets"/"readers"
+    if readers.exists():
+        readers.rename(output/"readers")
     ordered = sorted(editions, key=lambda ed: (not ed.get("has_facsimiles"), ed["title"].casefold()))
     ordered.sort(key=lambda ed: ed.get("date", ""), reverse=True)
     for edition in ordered:
@@ -219,6 +230,11 @@ def write_site(output: Path, editions: list[dict]) -> None:
             raise ValueError(f"Invalid edition slug {edition['slug']!r}")
         directory = output / "editions" / edition["slug"]
         directory.mkdir(parents=True, exist_ok=True)
+        source = ROOT / "editions" / edition["slug"]
+        if (source/"german.xml").is_file():
+            from .parallel import build
+            build(directory, source)
+            edition["parallel"] = True
         page = shell(edition["title"], _record(edition), "../../", edition["description"])
         (directory / "index.html").write_text(page, encoding="utf-8")
     catalogue = shell("Publication catalogue", _catalogue(ordered, output), "", "Browse and download scholarly editions.")

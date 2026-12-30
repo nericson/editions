@@ -320,6 +320,17 @@ def _pdf(module, root, output, meta, entry, theme, plates):
         for key in ("body_pt", "line_height", "ink", "accent", "rule", "heading_color"):
             settings[key] = str(theme[key])
         layout = "book-title.typ"
+        if theme["id"] == "scholarly-octavo":
+            layout = "octavo.typ"
+            settings["octavo"] = "yes"
+            hdr = root.find(f"{TEI}teiHeader")
+            settings.update(
+                subtitle=_text(hdr.find(f".//{TEI}title[@type='sub']")),
+                original=_text(hdr.find(f".//{TEI}title[@type='original']")),
+                year=entry["date"][:4], publisher=entry["publisher"],
+                credit=_text(hdr.find(f".//{TEI}respStmt")),
+                policy="\n".join(_text(n) for n in hdr.findall(f".//{TEI}editorialDecl/{TEI}p[@type='print']")),
+            )
         font_paths = [tmp]
         if theme["id"] in ("wlq", "wlq-folio"):
             layout = "wlq.typ" if theme["id"] == "wlq" else "folio.typ"
@@ -338,7 +349,8 @@ def _pdf(module, root, output, meta, entry, theme, plates):
   #if cfg.logo != "" [#linebreak()#box(width: 1.65in, height: .55in)[#image(cfg.logo, width: 100%, height: 100%, fit: "contain", alt: cfg.logo_alt)]]
 ]
 """
-        book = "\n".join(((ENGINE / "book.typ").read_text(), (ENGINE / layout).read_text(),
+        base = (ENGINE / "book.typ").read_text()
+        book = "\n".join((base, (ENGINE / layout).read_text(),
                           module.ODD_GENERATED_TYPST, content))
         script = Path(tmp) / "edition.typ"
         script.write_text(book, encoding="utf-8")

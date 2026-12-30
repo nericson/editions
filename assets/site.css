@@ -173,3 +173,6 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .plate-preview img { display: block; width: auto; max-width: 70%; height: clamp(17rem, 29vw, 23rem); object-fit: contain; filter: drop-shadow(.4rem .5rem .6rem #00172e80); transform: rotate(-3deg); }
 .reading-hint { font: 500 .94rem/1.6 var(--display); margin-top: 1rem; max-width: 55ch; }
 @media (max-width: 39rem) { .plate-preview { align-items: center; } .plate-preview img { height: 11.5rem; } }
+@media(max-width:620px){.mast .guide{display:none}.mast-inner nav{font-size:.88rem;flex-wrap:wrap;justify-content:end}}
+
+.preview[style*="Libertinus Serif"] .sheet-title {font-size:1.5rem;line-height:1.08;letter-spacing:-.04em;}
