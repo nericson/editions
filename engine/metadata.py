@@ -80,6 +80,10 @@ def load_edition(directory: Path) -> dict:
                  rights=words(availability), publisher=words(desc.find("t:publicationStmt/t:publisher", T)),
                  rights_url=licence.get("target", "") if licence is not None else "",
                  source_note=words(desc.find("t:sourceDesc", T)))
+    original = desc.find('t:titleStmt/t:title[@type="original"]', T)
+    if original is not None and original is not title:
+        entry["original_title"] = words(original)
+        entry["original_language"] = original.get(XML + "lang", "")
     # A witness register has its own place in the critical reader. When the
     # editor supplies a prose source description, use it for the catalogue.
     source_paragraphs = desc.findall("t:sourceDesc/t:p", T)

@@ -8,7 +8,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import re
 import shutil
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/nericson/editions"
@@ -19,7 +18,6 @@ DOWNLOADS = (
     ("Markdown", "Plain-text edition", "edition.md"),
     ("TEI XML", "Encoded source", "source.xml"),
 )
-TEI = "{http://www.tei-c.org/ns/1.0}"
 SAFE_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 
@@ -63,93 +61,75 @@ def display_date(value: str) -> str:
 
 
 def shell(title: str, body: str, base: str, description: str) -> str:
-    readers = f'<a href="{base}readers/index.html">Parallel readers</a>' if (ROOT/"assets/readers/index.html").exists() else ""
+    readers = ""
+    if (ROOT / "assets/readers/index.html").exists():
+        readers = f'<a href="{base}readers/index.html">Parallel readers <span aria-hidden="true">→</span></a>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · Editions</title><meta name="description" content="{esc(description)}">
-<link rel="stylesheet" href="{base}assets/site.css"></head><body>
+<link rel="stylesheet" href="{base}assets/fonts/folio/folio.css">
+<link rel="stylesheet" href="{base}assets/site.css?v=2"></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast-inner"><a class="mast-name" href="{base}index.html">Editions</a>
-<nav aria-label="Main navigation"><a href="{base}index.html">Catalogue</a>{readers}<a class="guide" href="{REPOSITORY}#publishing">Publishing guide</a></nav></div></header>
+<header><nav class="wrap" aria-label="Editions">
+<a class="brand" href="{base}index.html"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 25C12 22 7 21 1 21V4q9 0 15 4 6-4 15-4v17c-6 0-11 1-15 4ZM16 8v17M5 1q6 0 11 4 5-4 11-4"/></svg>Editions</a>
+{readers}</nav></header>
 {body}
-<footer><div class="wrap foot-inner"><a href="{base}index.html" class="foot-name">Editions</a><a href="{REPOSITORY}">Project &amp; specifications</a></div></footer>
+<footer class="wrap resources"><a href="{REPOSITORY}#publishing">Publishing guide</a><a href="{REPOSITORY}">Project &amp; specifications</a></footer>
 </body></html>
 """
 
 
-def _theme_style(name: str) -> str:
-    theme = load_theme(name)
-    variables = {
-        "ed-ink": theme["ink"],
-        "ed-heading": theme["heading_color"],
-        "ed-accent": theme["accent"],
-        "ed-paper": theme["paper"],
-        "ed-rule": theme["rule"],
-        "ed-body": f"'{theme['body_font']}', {theme['body_fallback']}",
-        "ed-head": f"'{theme['heading_font']}', {theme['heading_fallback']}",
-    }
-    return esc(";".join(f"--{key}:{value}" for key, value in variables.items()))
+def _original(edition: dict) -> str:
+    if not edition.get("original_title"):
+        return ""
+    return f'<p class="original" lang="{esc(edition["original_language"])}">{esc(edition["original_title"])}</p>'
 
 
-def _visible_text(node: ET.Element) -> str:
-    # Notes are not part of a paragraph excerpt. Retain text after an inline note.
-    if node.tag == TEI + "app":
-        lemma = node.find(TEI + "lem")
-        return _visible_text(lemma) if lemma is not None else ""
-    if node.tag == TEI + "choice":
-        selected = next((child for child in node if child.tag in {TEI+"reg", TEI+"corr", TEI+"expan"}), None)
-        return _visible_text(selected) if selected is not None else ""
-    parts = [node.text or ""]
-    for child in node:
-        if child.tag != TEI + "note":
-            parts.append(_visible_text(child))
-        parts.append(child.tail or "")
-    return "".join(parts)
+def _entry(edition: dict) -> str:
+    slug = esc(edition["slug"])
+    link = f"editions/{slug}/"
+    title, author = esc(edition["title"]), esc(edition["author"])
+    language = esc(edition["language"])
+    genre = esc(edition.get("genre") or "Publication")
+    day = esc(display_date(edition["date"]))
+    year = esc(edition["date"].split("-")[0])
+    reader = "parallel.html" if edition.get("parallel") else "reading.html"
+    action = "Open parallel reader" if edition.get("parallel") else "Read edition"
+    pdf = "English PDF" if edition.get("parallel") else "PDF"
+    return f"""<article data-genre="{genre}" data-subjects="{esc(edition.get('language_label', ''))}">
+<div class="book" aria-hidden="true" data-work="{slug}">
+<span>{author}</span><i lang="{language}">{title}</i>
+<svg viewBox="0 0 48 16"><path d="M1 8h16l7-7 7 7h16M17 8l7 7 7-7M24 4v8m-3-5h6"/></svg><small>{year}</small></div>
+<div>
+<p class="meta"><span>{author}</span> {genre} <time datetime="{esc(edition['date'])}">{day}</time></p>
+<h2 lang="{language}"><a href="{link}index.html">{title}</a></h2>
+{_original(edition)}
+<p class="desc">{esc(edition['description'])}</p>
+<div class="links"><a href="{link}{reader}">{action} <span aria-hidden="true">→</span></a>
+<a href="{link}edition.pdf">{pdf}</a><a href="{link}index.html">Details &amp; downloads</a></div>
+</div></article>"""
 
 
-def _preview(source: Path, edition: dict) -> str:
-    """A typeset excerpt of the first section, with no external cover asset."""
-    if edition.get("facsimile_images"):
-        plate = f"editions/{edition['slug']}/{edition['facsimile_images'][0]}"
-        return f'<div class="preview plate-preview" style="{_theme_style(edition["theme"])}"><img alt="" src="{esc(plate)}"></div>'
-    root = ET.parse(source)
-    body = root.find(".//" + TEI + "body")
-    head = body.find(".//" + TEI + "head") if body is not None else None
-    paragraph = body.find(".//" + TEI + "p") if body is not None else None
-    words = _visible_text(paragraph).split() if paragraph is not None else []
-    excerpt = " ".join(words[:34]) + (" …" if len(words) > 34 else "")
-    section = " ".join(_visible_text(head).split()) if head is not None else ""
-    return f"""<div class="preview" style="{_theme_style(edition['theme'])}" lang="{esc(edition['language'])}" aria-hidden="true">
-<div class="sheet"><span class="sheet-author">{esc(edition['author'])}</span>
-<span class="sheet-title">{esc(edition['title'])}</span><span class="sheet-rule"></span>
-<span class="sheet-section">{esc(section)}</span><p>{esc(excerpt)}</p></div></div>"""
-
-
-def _catalogue(editions: list[dict], output: Path) -> str:
-    intro = '<div class="intro"><h1>Publication catalogue</h1><p>Scholarly texts in print, digital, and editable formats.</p></div>'
+def _catalogue(editions: list[dict]) -> str:
+    intro = """<main id="main" class="wrap">
+<h1>Publication catalogue</h1>
+<p class="intro">Read scholarly editions online or download them for print, study, and editing.</p>"""
     if not editions:
-        return '<main id="main" class="wrap">' + intro + '<p>The first publication will appear here.</p></main>'
-    latest, *others = editions
-    link = f"editions/{esc(latest['slug'])}/"
-    reader = "parallel.html" if latest.get("parallel") else "reading.html"
-    day = display_date(latest.get("date", ""))
-    date_html = f' <span class="sep" aria-hidden="true">/</span> {esc(day)}' if day else ""
-    content = f"""<article class="feature">
-{_preview(output / 'editions' / latest['slug'] / 'source.xml', latest)}
-<div class="feature-body"><p class="kicker">{esc(latest.get('genre') or 'Publication')}{date_html}</p>
-<h2 lang="{esc(latest['language'])}"><a href="{link}index.html">{esc(latest['title'])}</a></h2><p class="byline">{esc(latest['author'])}</p>
-<p class="summary">{esc(latest['description'])}</p>
-<div class="actions"><a class="button" href="{link}{reader}">Read edition <span aria-hidden="true">→</span></a>
-<a class="plain-action" href="{link}index.html">Details &amp; downloads</a></div></div></article>"""
-    if others:
-        items = []
-        for edition in others:
-            day = display_date(edition.get("date", ""))
-            detail = f" <span aria-hidden=\"true\">·</span> {esc(day)}" if day else ""
-            items.append(f"""<li><h3 lang="{esc(edition['language'])}"><a href="editions/{esc(edition['slug'])}/index.html">{esc(edition['title'])}</a></h3>
-<p>{esc(edition['author'])}{detail}</p></li>""")
-        content += '<section class="list"><h2>More publications</h2><ul>' + "".join(items) + "</ul></section>"
-    return f'<main id="main" class="wrap">{intro}{content}</main>'
+        return intro + '<p>The first publication will appear here.</p></main>'
+    genres = sorted({ed.get("genre") or "Publication" for ed in editions}, key=str.casefold)
+    options = "".join(f'<option value="{esc(g)}">{esc(g)}</option>' for g in genres)
+    items = "\n".join(_entry(ed) for ed in editions)
+    return f"""{intro}
+<form id="filters" class="tools" role="search" aria-label="Search the catalogue" hidden>
+<label class="search"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="m14 14 6 6"/></svg><input type="search" name="q" aria-label="Search titles, authors and descriptions" placeholder="Search the catalogue"></label>
+<select name="genre" aria-label="Publication type"><option value="">All types</option>{options}</select>
+<output id="count" aria-live="polite"></output>
+</form>
+{items}
+<div id="empty" hidden><h2>No matching publications</h2><p>Try a different word or include all publication types.</p>
+<button type="reset" form="filters">Clear filters</button></div>
+</main>
+<script src="assets/catalogue.js"></script>"""
 
 
 def _record(edition: dict) -> str:
@@ -208,9 +188,11 @@ def _record(edition: dict) -> str:
         else:
             hint = ", ".join(actions[:-1]) + " and " + actions[-1]
         reading_hint = f'<p class="reading-hint">{hint[:1].upper() + hint[1:]} in the HTML reader.</p>'
-    return f"""<main id="main" class="wrap record" style="{_theme_style(edition['theme'])}"><a class="back" href="../../index.html">← Catalogue</a>
+    return f"""<main id="main" class="wrap record"><a class="back" href="../../index.html">← Publication catalogue</a>
 <div class="record-grid"><section class="record-main"><h1 lang="{esc(edition['language'])}">{esc(edition['title'])}</h1>
-<p class="byline">{esc(edition['author'])}</p><p class="summary">{esc(edition['description'])}</p>
+{_original(edition)}
+<p class="meta"><span>{esc(edition['author'])}</span> {esc(edition.get('genre') or 'Publication')}</p>
+<p class="summary">{esc(edition['description'])}</p>
 <a class="button" href="{primary}">{action} <span aria-hidden="true">→</span></a>{reading_hint}</section>
 <aside class="downloads" aria-labelledby="downloads-heading"><h2 id="downloads-heading">Downloads</h2>
 <ul>{"".join(downloads)}</ul><a class="html-link" href="reading.html" download>Download standalone HTML</a></aside>
@@ -237,6 +219,6 @@ def write_site(output: Path, editions: list[dict]) -> None:
             edition["parallel"] = True
         page = shell(edition["title"], _record(edition), "../../", edition["description"])
         (directory / "index.html").write_text(page, encoding="utf-8")
-    catalogue = shell("Publication catalogue", _catalogue(ordered, output), "", "Browse and download scholarly editions.")
+    catalogue = shell("Publication catalogue", _catalogue(ordered), "", "Browse and download scholarly editions.")
     (output / "index.html").write_text(catalogue, encoding="utf-8")
     (output / ".nojekyll").touch()
