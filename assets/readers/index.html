@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel readers · Editions</title>
+<meta name="description" content="Explore Lutheran theology in the original Latin and German, with English translations and page facsimiles.">
+<link rel="stylesheet" href="../assets/fonts/folio/folio.css">
+<style>
+:root{--ink:#002140;--teal:#105f5b;--gold:#f6c979;--line:#d9d6c9;--serif:Spectral,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f4;color:var(--ink);font:17px/1.45 'Source Sans 3',Arial,sans-serif}
+header{background:var(--ink);color:white;border-bottom:3px solid var(--gold)}
+.wrap{width:min(100% - 64px,1010px);margin:auto}
+nav,.tools,.links,.brand{display:flex;align-items:center}
+nav{min-height:65px;justify-content:space-between;gap:16px;font-size:16px}
+.brand{font:600 27px/1 var(--serif);gap:12px}
+svg{width:32px;fill:none;stroke:var(--gold);stroke-width:1.5}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.21em}
+:focus-visible{outline:3px solid #b46a09;outline-offset:4px}
+header :focus-visible{outline-color:var(--gold)}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:600;text-wrap:balance;letter-spacing:-.035em}
+h1{font-size:clamp(40px,6vw,57px);line-height:1.12;margin:38px 0 6px}
+.intro{font:400 clamp(17px,2.2vw,20px)/1.45 var(--serif);color:#455461}
+.tools{gap:12px;margin:24px 0 18px}
+.search{position:relative;flex:1}
+.search svg{width:20px;position:absolute;left:14px;top:13px;stroke:var(--teal)}
+input,select,button{font:inherit;color:inherit;min-height:46px;background:#fffefa;border:1px solid #a9b1aa;border-radius:4px;padding:6px 12px}
+input{width:100%;padding-left:45px}
+input::placeholder{color:#57676c}
+select,button{cursor:pointer}
+select{padding-right:27px}
+#count{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto;padding-left:12px;color:var(--teal)}
+article{display:grid;grid-template-columns:155px 1fr;gap:28px;align-items:center;border-top:1px solid var(--line);padding:28px 0 30px}
+[hidden]{display:none!important}
+.meta{text-transform:uppercase;letter-spacing:.1em;font-size:14px;font-weight:600;color:var(--teal)}
+.meta span{margin-right:12px;color:var(--ink);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.15;margin:6px 0}
+.original{font:italic 18px/1.35 var(--serif);color:#52626a;margin-bottom:8px}
+.desc{max-width:71ch;color:#354955}
+.links{gap:8px 22px;flex-wrap:wrap;margin-top:12px;color:var(--teal);font-weight:600}
+.links a{min-height:40px;display:flex;align-items:center}
+.links a:first-child,button{border-radius:3px;padding:7px 16px;background:var(--teal);border:none;color:white;gap:10px}
+.links a:first-child:hover,button:hover{background:var(--ink);text-decoration:none}
+.links a:first-child span{color:var(--gold)}
+.book{width:132px;aspect-ratio: .69;background:linear-gradient(90deg,#0004 0%,#fff1 4%,#0004 7%,transparent 8%,#fff1 88%,#0001),var(--cloth,#10504e);justify-self:center;border-radius:4px 1px 1px 4px;position:relative;color:#ffe0a6;box-shadow:1px 2px 2px #0002,4px 9px 14px #152c3a29;display:grid;text-align:center;padding:22px 11px 17px 19px;align-content:space-between;align-items:center;font:600 11px/1.2 var(--serif);text-transform:uppercase;letter-spacing:.12em}
+.book:before{position:absolute;inset:9px 8px 9px 15px;content:"";border:1px solid #f6c97991;outline:1px solid #f6c97969;outline-offset:2px}
+.book:after{content:"";position:absolute;left:11px;right:0;bottom:-4px;border-top:3px double #ede3c6;border-bottom:2px solid var(--cloth,#10504e)}
+.book i{color:#ffedd0;text-transform:none;letter-spacing:0;font:italic 15px/1.15 var(--serif)}
+.book small{letter-spacing:.18em}
+.book svg{width:40px;justify-self:center;stroke-width:1}
+#empty{padding:40px 0;border-top:1px solid var(--line)}
+#empty p{margin:12px 0 20px}
+footer{padding:20px 0 35px;border-top:1px solid var(--line);font-size:15px;color:#54636b}
+@media(max-width:740px){
+.wrap{width:calc(100% - 40px)}
+h1{margin-top:28px}
+.tools{flex-wrap:wrap;gap:9px}
+.search{flex:0 0 100%}
+select{max-width:65%;padding-right:5px}
+#count{font-size:15px;padding:0}
+article{grid-template-columns:90px 1fr;gap:20px;align-items:start}
+.book{transform:scale(.66);transform-origin:top center;margin-top:3px}
+.links{column-gap:16px}
+.meta span{display:block}
+}
+@media(max-width:530px){
+nav{font-size:14px}.brand{font-size:23px;gap:7px}.brand svg{width:26px}
+article{display:block;padding:22px 0 20px}
+.book{display:none}
+.meta span{display:inline}
+.links{font-size:16px;gap:4px 16px}
+.links a{min-height:44px}
+}
+@media(max-width:385px){.meta span{display:block}.brand svg{display:none}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Editions">
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 25C12 22 7 21 1 21V4q9 0 15 4 6-4 15-4v17c-6 0-11 1-15 4ZM16 8v17M5 1q6 0 11 4 5-4 11-4"/></svg>Editions</a>
+<a href="../index.html">Publication catalogue <span aria-hidden="true">→</span></a></nav></header>
+<main class="wrap">
+<h1>Parallel readers</h1>
+<p class="intro">Read the original text alongside its English translation and the printed page.</p>
+<form id="filters" class="tools" role="search" aria-label="Search the catalogue" hidden>
+<label class="search"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="m14 14 6 6"/></svg><input type="search" name="q" aria-label="Search titles, authors and descriptions" placeholder="Search the catalogue"></label>
+<select name="language" aria-label="Original language"><option value="">All original languages</option><option>German</option><option>Latin</option></select>
+<output id="count" aria-live="polite">2 works · 4 volumes</output>
+</form>
+<article data-language="German" data-volumes="1" data-subjects="convention Lutheran theology ecclesiology postwar reconstruction ministry Wisconsin Synod facsimiles English translation">
+<div class="book" aria-hidden="true"><span>A. Pieper</span><i>Die wahre<br>Rekonstruktion<br>der Kirche</i><svg viewBox="0 0 48 16"><path d="M1 8h16l7-7 7 7h16M17 8l7 7 7-7M24 4v8m-3-5h6"/></svg><small>1919</small></div>
+<div>
+<p class="meta"><span>August Pieper</span> German · 1919</p>
+<h2><a href="../editions/pieper-reconstruction/parallel.html">The True Reconstruction of the Church</a></h2>
+<p class="original" lang="de">Die wahre Rekonstruktion der Kirche</p>
+<p class="desc">As nations rebuild after the First World War, what would it mean to rebuild the church? In this essay delivered at New Ulm, Pieper calls pastors, teachers, and congregations back to the Word.</p>
+<div class="links"><a href="../editions/pieper-reconstruction/parallel.html">Open reader <span aria-hidden="true">→</span></a><a href="../editions/pieper-reconstruction/edition.pdf">English PDF</a><a href="../editions/pieper-reconstruction/index.html">Edition details</a></div>
+</div>
+</article>
+<article data-language="Latin" data-volumes="3" data-subjects="Calovius dogmatics systematic theology Lutheran orthodoxy facsimiles English translation volumes 1 2 3">
+<div class="book" aria-hidden="true" style="--cloth:#15314d"><span>A. Calov</span><i>Systema<br>locorum<br>theologicorum</i><svg viewBox="0 0 48 16"><path d="M1 8h16l7-7 7 7h16M17 8l7 7 7-7M24 4v8m-3-5h6"/></svg><small>I – III</small></div>
+<div>
+<p class="meta"><span>Abraham Calov</span> Latin · 17th century</p>
+<h2 lang="la"><a href="https://wls-calov.library-3f3.workers.dev/">Systema locorum theologicorum</a></h2>
+<p class="original">A System of Theological Topics</p>
+<p class="desc">Calov arranges Lutheran doctrine by subject, bringing Scripture into conversation with the church fathers and the theological controversies of his day. Choose one of the first three volumes to begin.</p>
+<div class="links"><a href="https://wls-calov.library-3f3.workers.dev/">Volume I <span aria-hidden="true">→</span></a><a href="https://wls-calov.library-3f3.workers.dev/v02/">Volume II</a><a href="https://wls-calov.library-3f3.workers.dev/v03/">Volume III</a></div>
+</div>
+</article>
+<div id="empty" hidden><h2>No matching editions</h2><p>Try a different word or include all original languages.</p><button type="reset" form="filters">Clear filters</button></div>
+<footer>Catalogue search covers edition records. Open a reader to search the text itself.</footer>
+</main>
+<script>
+const form=document.querySelector('form'),{q,language}=form.elements;
+const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
+const records=Array.from(document.querySelectorAll('article'),el=>({el,text:normalize(el.textContent+' '+el.dataset.subjects)}));
+const params=new URLSearchParams(location.search);
+q.value=params.get('q')||'';
+language.value=params.get('language')||'';
+if(language.selectedIndex<0)language.selectedIndex=0;
+function update(){
+  let works=0,volumes=0;
+  const words=normalize(q.value).split(' ');
+  for(const {el,text} of records){
+    el.hidden=(language.value && language.value!==el.dataset.language)||!words.every(word=>text.includes(word));
+    if(!el.hidden){works++;volumes+=Number(el.dataset.volumes)}
+  }
+  document.querySelector('#count').textContent=works+' work'+(works===1?'':'s')+' · '+volumes+' volume'+(volumes===1?'':'s');
+  document.querySelector('#empty').hidden=works!==0;
+}
+form.addEventListener('input',update);
+form.addEventListener('submit',e=>{e.preventDefault();update()});
+form.addEventListener('reset',()=>queueMicrotask(()=>{update();q.focus()}));
+form.hidden=false; update();
+</script>
+</body>
+</html>

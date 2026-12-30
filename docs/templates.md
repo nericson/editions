@@ -6,6 +6,7 @@ Choose the template when creating an edition. To restyle an existing edition, ch
 | --- | --- | --- | --- |
 | `wls-modern` (default) | Merriweather body, Raleway headings. Midnight Blue headings, Arctic Blue text, Seminary Red links and Fawn Brown rules. | US Letter, 11 pt body, 0.9 in margins, space between paragraphs | General WLS-oriented editions, essays, working publications |
 | `scholarly-classic` | Liberation Serif for body and headings, warm dark brown titles, restrained dark red links | A5, 11 pt body, 0.72 in margins, indented paragraphs | Monographs and long-form historical reading |
+| `scholarly-octavo` | Libertinus Serif with Georgia and Times fallbacks, ink text and muted red headings | 6 × 9 inches, 11 pt justified body, mirrored margins, title and contents leaves, running heads, independent folios | Historical essays with a continuous reading text |
 | `monochrome` | Liberation Serif body, Liberation Sans headings. Black text, charcoal links, gray rules. | US Letter, 12 pt body, 1 in margins, space between paragraphs | Photocopying, grayscale printing, larger proof text |
 | `wlq-folio` | Spectral reading text and display titles, Source Sans 3 for publication details, Midnight Blue headings and Seminary Red accents | 6 × 9 in, 11 pt body, 54 pt inside and 44 pt outside margins | New issues of *Wisconsin Lutheran Quarterly* and freshly typeset archival articles |
 | `wlq` | TeX Gyre Schola, centered uppercase article titles, italic bylines, charcoal ink on white | 6 × 9 in, 10 pt text, 18 pt first-line indents, 58 pt inside and 48 pt outside margins | Quarterly articles requiring the earlier Schoolbook layout |
@@ -51,3 +52,9 @@ The catalogue record displays the supplied mark with the publication details. Th
 5. Select the new ID in a sample manifest, then run `python editions.py build --include-drafts`. Inspect a narrow browser viewport, a Word editing session, the PDF at print size, the Markdown source, and an EPUB reader with different font settings. Follow the [release checks](edition-spec.md) and retain the same source identifiers when introducing a style.
 
 The template controls presentation. Place structural choices such as alternate readings, page breaks, translations or apparatus markup in the edition’s TEI and processing model. Preserve those distinctions when a reader changes fonts or a publisher changes template.
+
+## Scholarly Octavo
+
+The PDF template uses the TEI main title, author, original title, subtitle, edition date, publisher, responsibility statement, and any paragraphs marked `type="print"` in the editorial declaration. The title and contents occupy the first two leaves of the file. The essay starts at 1. Chapter and subsection headings supply bookmarks and the linked contents. Indents separate body paragraphs. The body uses Libertinus Serif from the Typst distribution. The English PDF omits the source page numbers and facsimiles.
+
+The HTML and EPUB use reflowable text, serif fallback families, indented paragraphs and the theme’s title colors. The Word file has named paragraph styles, the same 6 × 9 inch trim and automatic page numbers. Markdown retains heading ranks and textual emphasis. All channels read the continuous English TEI through the existing processing model. The separate comparison view uses the page attributes on aligned segments. The German transcription preserves paragraph divisions even where the English reading text divides a long paragraph.

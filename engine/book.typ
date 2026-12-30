@@ -14,8 +14,8 @@
   first-line-indent: if cfg.indent == "true" { 1.4em } else { 0em })
 #show heading: set text(font: heading-fonts, fill: heading-color, weight: int(cfg.weight))
 #show heading.where(level: 1): set text(size: 1.42em)
-#show link: set text(fill: accent)
-#show link: underline
+#show link: set text(fill: if cfg.at("octavo", default: "") == "" {accent} else {ink})
+#show link: it => if cfg.at("octavo", default: "") == "" {underline(it)} else {it}
 #let opm-css(name, body) = body
 #let opm-xref(id, body) = context {
   let target = label(id)
