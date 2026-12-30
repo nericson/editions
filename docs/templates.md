@@ -20,7 +20,7 @@ The Quarterly publishes complete HTML articles and downloads through its own iss
 | Output | Application of the template |
 | --- | --- |
 | HTML | The standalone reader applies the template’s font stacks, paragraph treatment, line height, reading measure and semantic colors. The modern reader carries its Latin fonts in the file. Links are underlined. |
-| Static website | The collection shares a masthead and navigation. Edition records and the catalogue’s typeset excerpt take their type and colors from the selected edition. The excerpt is built from the publication’s actual text. The site bundles the Latin web fonts for offline hosting. |
+| Static website | The publication catalogue, parallel readers index, and edition records share a navy masthead, gold rule, and locally hosted Spectral and Source Sans 3 fonts. The catalogue uses the author, title, and edition year from the TEI header for its book covers. The selected publication template applies to the reading edition and its downloadable formats. |
 | Word | Named, editable styles carry the font family, size and spacing. The section uses the template’s trim and margins. Word substitutes fonts when they are unavailable. Install the selected fonts on the editing machine for a closer match. |
 | PDF | The typesetting template uses the chosen page size, margins, body size, heading weight, and paragraph treatment. The monochrome design uses solid black for text. Review embedded fonts, glyph coverage, page breaks and notes before release. |
 | EPUB | Relative CSS settings for body, headings, links and paragraphs preserve reflow. Readers can override fonts and spacing. Latin and non-Latin text remain Unicode. |
