@@ -217,7 +217,10 @@ def verify(output: Path, editions: list[dict]) -> None:
             for name in ("reading.html", "source.xml", *DOWNLOADS):
                 path = folder / name
                 require(path.is_file(), path, "required publication file is missing")
-                require(path in pages[landing].destinations, landing, f"missing link to {name}")
+                target = folder / edition.get("edition_pdf", name) if name == "edition.pdf" else path
+                require(target in pages[landing].destinations, landing, f"missing link to {target.name}")
+                if target != path:
+                    require(target.read_bytes() == path.read_bytes(), target, "versioned PDF differs from edition.pdf")
             for bundle_name, paths in members(edition).items():
                 path = folder / bundle_name
                 require(path in pages[landing].destinations, landing, f"missing link to {bundle_name}")
