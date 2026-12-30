@@ -51,12 +51,13 @@
     event.preventDefault();
     update();
   });
-  form.addEventListener('reset', () =>
-    queueMicrotask(() => {
-      update();
-      q.focus();
-    }),
-  );
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    q.value = '';
+    filter.selectedIndex = 0;
+    update();
+    q.focus();
+  });
   form.hidden = false;
   update();
 })();
