@@ -82,6 +82,13 @@ def load_edition(directory: Path) -> dict:
                  source_note=words(desc.find("t:sourceDesc", T)))
     if settings["theme"] == "scholarly-octavo":
         entry["translation_credit"] = words(desc.find("t:titleStmt/t:respStmt", T))
+        if (directory / "cover.jpg").is_file():
+            # Use the same release name for the PDF and its first-page preview.
+            revision = re.sub(r"[^A-Za-z0-9._-]+", "-", entry["version"]).strip(".-")
+            if not revision:
+                raise ValueError(f"{slug}: supply a version usable in the PDF filename")
+            entry["edition_pdf"] = f"{slug}-{revision}.pdf"
+            entry["catalogue_cover"] = f"{slug}-{revision}.jpg"
     original = desc.find('t:titleStmt/t:title[@type="original"]', T)
     if original is not None and original is not title:
         entry["original_title"] = words(original)

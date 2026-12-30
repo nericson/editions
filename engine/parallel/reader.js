@@ -183,7 +183,7 @@ function tool(name){
     <p>English references follow 1 Tim 6 for the German “2. Tim. 6” (p. 23), 1 Pet 4:11 for “1. Petr. 1, 4” (p. 26), Luke 10:7 for “Luk. 7” (p. 38), and Job 41:11 for the quotation numbered 41:2 (p. 48). Several verse ranges are expanded. The translation supplies missing closing quotation marks.</p>
     <p><a href="index.html">Download the texts and facsimiles</a></p>`;
   }else{
-    box.innerHTML='<div class="list"><button data-tool="search">Search both texts</button><button data-tool="index">Subject index</button><button data-tool="cite">Cite this passage</button><button data-tool="about">About the edition</button><a href="edition.pdf">English PDF</a><a href="reading.html">Continuous English</a><a href="../../readers/index.html">All parallel readers</a></div>';
+    box.innerHTML='<div class="list"><button data-tool="search">Search both texts</button><button data-tool="index">Subject index</button><button data-tool="cite">Cite this passage</button><button data-tool="about">About the edition</button><a href="'+esc($("header a.pdf").getAttribute("href"))+'">English PDF</a><a href="reading.html">Continuous English</a><a href="../../readers/index.html">All parallel readers</a></div>';
   }
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   (box.querySelector("input")||$("#close")).focus();

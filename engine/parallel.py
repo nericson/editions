@@ -31,7 +31,7 @@ def export_text(doc, target):
                 chunks.append(text)
     target.write_text("\n\n".join(chunks)+"\n",encoding="utf-8")
 
-def build(dest, source):
+def build(dest, source, pdf="edition.pdf"):
     load = lambda name: etree.parse(str(source/name),etree.XMLParser(resolve_entities=False,no_network=True)).getroot()
     en,de = load("source.xml"),load("german.xml")
     pages = defaultdict(list)
@@ -73,6 +73,7 @@ def build(dest, source):
     export_text(de,dest/"german.txt")
     data = dict(pages=pages,subjects=json.loads((source/"subjects.json").read_text()))
     page = (ASSETS/"reader.html").read_text()
+    page = page.replace("@PDF@", escape(pdf))
     page = page.replace("<!--DATA-->",json.dumps(data,ensure_ascii=False,separators=(',',':')).replace("</","<\\/"))
     (dest/"parallel.html").write_text(page)
     for name in ("reader.css","reader.js"):

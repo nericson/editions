@@ -318,6 +318,28 @@ footer {
 .book[data-work='reading-an-edition'] {
   --cloth: #723938;
 }
+.book.illustrated {
+  display: block;
+  width: 144px;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  background: none;
+  border-radius: 2px;
+}
+.book.illustrated::before,
+.book.illustrated::after {
+  content: none;
+}
+.illustrated a,
+.illustrated img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.illustrated a:is(:hover, :focus-visible) {
+  box-shadow: 0 6px 16px #152c3a38;
+}
 .skip {
   position: fixed;
   top: 8px;
@@ -380,6 +402,11 @@ dd,
     transform-origin: top center;
     margin: 3px 0 -60px;
   }
+  .book.illustrated {
+    transform: none;
+    width: 90px;
+    margin: 3px 0 0;
+  }
   .links {
     column-gap: 16px;
   }
@@ -407,6 +434,10 @@ dd,
     transform: scale(0.5);
     transform-origin: top right;
     margin: 4px 0 -83px -50px;
+  }
+  .book.illustrated {
+    width: clamp(74px, 21vw, 90px);
+    margin: 4px 0 12px 16px;
   }
   article .meta span {
     display: block;
@@ -625,6 +656,7 @@ dd {
   .tools,
   .links,
   .book,
+  .book.illustrated,
   .back,
   .button,
   .down,

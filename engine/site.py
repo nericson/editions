@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import re
 import shutil
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/nericson/editions"
@@ -68,7 +69,7 @@ def shell(title: str, body: str, base: str, description: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · Editions</title><meta name="description" content="{esc(description)}">
 <link rel="stylesheet" href="{base}assets/fonts/folio/folio.css">
-<link rel="stylesheet" href="{base}assets/site.css?v=2"></head><body>
+<link rel="stylesheet" href="{base}assets/site.css?v=3"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Editions">
 <a class="brand" href="{base}index.html"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 25C12 22 7 21 1 21V4q9 0 15 4 6-4 15-4v17c-6 0-11 1-15 4ZM16 8v17M5 1q6 0 11 4 5-4 11-4"/></svg>Editions</a>
@@ -85,6 +86,23 @@ def _original(edition: dict) -> str:
     return f'<p class="original" lang="{esc(edition["original_language"])}">{esc(edition["original_title"])}</p>'
 
 
+def _book(edition: dict, base: str = "") -> str:
+    """Use the print cover in both catalogues when the edition has one."""
+    slug = esc(edition["slug"])
+    title, author = esc(edition["title"]), esc(edition["author"])
+    if edition.get("catalogue_cover"):
+        directory = f"{base}editions/{slug}/"
+        return f"""<div class="book illustrated" data-work="{slug}">
+<a href="{directory}{esc(edition['edition_pdf'])}">
+<img src="{directory}{esc(edition['catalogue_cover'])}" width="432" height="648"
+ alt="Open {title} by {author} (illustrated English PDF)"></a></div>"""
+    language = esc(edition["language"])
+    year = esc(edition["date"].split("-")[0])
+    return f"""<div class="book" aria-hidden="true" data-work="{slug}">
+<span>{author}</span><i lang="{language}">{title}</i>
+<svg viewBox="0 0 48 16"><path d="M1 8h16l7-7 7 7h16M17 8l7 7 7-7M24 4v8m-3-5h6"/></svg><small>{year}</small></div>"""
+
+
 def _entry(edition: dict) -> str:
     slug = esc(edition["slug"])
     link = f"editions/{slug}/"
@@ -92,21 +110,20 @@ def _entry(edition: dict) -> str:
     language = esc(edition["language"])
     genre = esc(edition.get("genre") or "Publication")
     day = esc(display_date(edition["date"]))
-    year = esc(edition["date"].split("-")[0])
     reader = "parallel.html" if edition.get("parallel") else "reading.html"
     action = "Open parallel reader" if edition.get("parallel") else "Read edition"
     pdf = "English PDF" if edition.get("parallel") else "PDF"
+    if edition.get("catalogue_cover"):
+        pdf = "Illustrated English PDF"
     return f"""<article data-genre="{genre}" data-subjects="{esc(edition.get('language_label', ''))}">
-<div class="book" aria-hidden="true" data-work="{slug}">
-<span>{author}</span><i lang="{language}">{title}</i>
-<svg viewBox="0 0 48 16"><path d="M1 8h16l7-7 7 7h16M17 8l7 7 7-7M24 4v8m-3-5h6"/></svg><small>{year}</small></div>
+{_book(edition)}
 <div>
 <p class="meta"><span>{author}</span> {genre} <time datetime="{esc(edition['date'])}">{day}</time></p>
 <h2 lang="{language}"><a href="{link}index.html">{title}</a></h2>
 {_original(edition)}
 <p class="desc">{esc(edition['description'])}</p>
 <div class="links"><a href="{link}{reader}">{action} <span aria-hidden="true">→</span></a>
-<a href="{link}edition.pdf">{pdf}</a><a href="{link}index.html">Details &amp; downloads</a></div>
+<a href="{link}{esc(edition.get('edition_pdf', 'edition.pdf'))}">{pdf}</a><a href="{link}index.html">Details &amp; downloads</a></div>
 </div></article>"""
 
 
@@ -160,6 +177,9 @@ def _record(edition: dict) -> str:
                           f'alt="{esc(edition["logo_alt"])}"></div>')
     downloads = []
     formats = list(DOWNLOADS)
+    pdf = esc(edition.get("edition_pdf", "edition.pdf"))
+    if edition.get("catalogue_cover"):
+        formats[0] = ("English PDF", f"Illustrated edition · v{esc(edition['version'])}", pdf)
     if edition.get("has_facsimiles"):
         formats.extend([
             ("Markdown with images (ZIP)", "Markdown and local image files", "edition-markdown.zip"),
@@ -170,7 +190,7 @@ def _record(edition: dict) -> str:
 <span class="down" aria-hidden="true">↓</span></a></li>""")
     reading_hint = ""
     if edition.get("parallel"):
-        reading_hint = '<p class="reading-hint"><a href="reading.html">Read continuous English</a> · <a href="edition.pdf">English PDF</a></p>'
+        reading_hint = f'<p class="reading-hint"><a href="reading.html">Read continuous English</a> · <a href="{pdf}">English PDF</a></p>'
         if credit := edition.get("translation_credit"):
             reading_hint += f'<p class="reading-hint">{esc(credit)}.</p>'
         for label, use, name in (("German text","Continuous transcription","german.txt"),("German TEI","Transcription with page links","german.xml"),("Parallel sources","Both texts and 46 scans · ZIP","parallel-source.zip")):
@@ -201,12 +221,29 @@ def _record(edition: dict) -> str:
 <section class="record-info"><h2>Publication details</h2>{publisher_mark}<dl>{details}</dl>{source}</section></div></main>"""
 
 
+def _publish_cover(directory: Path, edition: dict) -> None:
+    """Keep the original PDF address working while linking to a distinct release."""
+    pdf = directory / edition["edition_pdf"]
+    shutil.copyfile(directory / "edition.pdf", pdf)
+    try:
+        subprocess.run(["pdftocairo", "-jpeg", "-jpegopt", "quality=89,progressive=y",
+                        "-f", "1", "-l", "1", "-singlefile", "-r", "72",
+                        str(pdf), str((directory / edition["catalogue_cover"]).with_suffix(""))],
+                       check=True)
+    except FileNotFoundError as exc:
+        raise ValueError("Install Poppler (pdftocairo) to render illustrated covers.") from exc
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"Could not render the cover of {pdf.name}") from exc
+
+
 def write_site(output: Path, editions: list[dict]) -> None:
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
     readers = output/"assets"/"readers"
     if readers.exists():
         readers.rename(output/"readers")
+    reader_index = output / "readers" / "index.html"
+    shelf = reader_index.read_text(encoding="utf-8") if reader_index.exists() else ""
     ordered = sorted(editions, key=lambda ed: (not ed.get("has_facsimiles"), ed["title"].casefold()))
     ordered.sort(key=lambda ed: ed.get("date", ""), reverse=True)
     for edition in ordered:
@@ -215,12 +252,19 @@ def write_site(output: Path, editions: list[dict]) -> None:
         directory = output / "editions" / edition["slug"]
         directory.mkdir(parents=True, exist_ok=True)
         source = ROOT / "editions" / edition["slug"]
+        if edition.get("catalogue_cover"):
+            _publish_cover(directory, edition)
         if (source/"german.xml").is_file():
             from .parallel import build
-            build(directory, source)
+            pdf = edition.get("edition_pdf", "edition.pdf")
+            build(directory, source, pdf)
             edition["parallel"] = True
+            shelf = shelf.replace(f"<!--BOOK:{edition['slug']}-->", _book(edition, "../"))
+            shelf = shelf.replace(f"@PDF:{edition['slug']}@", f"../editions/{edition['slug']}/{pdf}")
         page = shell(edition["title"], _record(edition), "../../", edition["description"])
         (directory / "index.html").write_text(page, encoding="utf-8")
+    if reader_index.exists():
+        reader_index.write_text(shelf, encoding="utf-8")
     catalogue = shell("Publication catalogue", _catalogue(ordered), "", "Browse and download scholarly editions.")
     (output / "index.html").write_text(catalogue, encoding="utf-8")
     (output / ".nojekyll").touch()
