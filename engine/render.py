@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import json
 from functools import lru_cache
 from html import escape
 from io import BytesIO
@@ -298,9 +299,37 @@ def _pdf_fonts(directory, theme):
     return faces
 
 
+def _octavo_notes(header):
+    """Encode print front matter as inert data, with inline italics, notes and source links."""
+    def parts(node):
+        chunks = [node.text] if node.text else []
+        for child in node:
+            kind = etree.QName(child).localname
+            target = child.get("target", "")
+            if kind not in ("hi", "ref", "note") or (kind == "ref" and not target.startswith("https://")):
+                raise ValueError("Unsupported front matter element or link")
+            chunks.append(dict(kind=kind, body=parts(child), target=target))
+            if child.tail:
+                chunks.append(child.tail)
+        return chunks
+
+    return json.dumps([dict(kind=p.get("type"), title=p.get("n", ""), body=parts(p))
+                       for p in header.findall(f".//{TEI}editorialDecl/{TEI}p")
+                       if p.get("type") in ("history", "print", "art")], ensure_ascii=False)
+
+
 def _pdf(module, root, output, meta, entry, theme, plates):
     parameters = {"wlq-folio": "yes"} if theme["id"] == "wlq-folio" else {}
+    if theme["id"] == "scholarly-octavo":
+        parameters["octavo"] = "yes"
     content = transform_node(module, root, apply_template=False, parameters=parameters)
+    if parameters.get("octavo"):
+        # Some XML transformations collapse whitespace. Keep ellipses and short
+        # Scripture references on one line without changing the reading text.
+        content = re.sub(r"(?<=\S)\s+\.\s+\.\s+\.", "\u00a0.\u00a0.\u00a0.", content)
+        content = re.sub(r"\b(?:[123] )?(?:Kgs|Rom|Ps|Gal|Jer|Heb|Isa|Matt|Rev|Tim|Cor|Ezek|Pet|Sam|"
+                         r"Phil|Jas|Lev|Eph|Deut|Col|John|Acts|Luke|Mark|Job) \d+(?::\d+(?:–\d+)?)?(?: ET\b)?",
+                         lambda m: m[0].replace(" ", "\u00a0"), content)
     # OPM emits a newline after a point anchor. At an inline apparatus locus that
     # would insert a visible space even within a word. Terminate the expression.
     content = re.sub(r'(#metadata\(none\)#label\("[^"]+"\))\n', r"\1;", content)
@@ -324,12 +353,19 @@ def _pdf(module, root, output, meta, entry, theme, plates):
             layout = "octavo.typ"
             settings["octavo"] = "yes"
             hdr = root.find(f"{TEI}teiHeader")
+            cover = entry.get("_cover_path")
+            if cover:
+                (Path(tmp) / "cover.jpg").write_bytes(cover.read_bytes())
             settings.update(
+                cover="cover.jpg" if cover else "",
+                cover_alt=_text(hdr.find(f".//{TEI}editorialDecl/{TEI}p[@type='cover']")),
+                cover_lines="\n".join(_text(s) for s in hdr.findall(f".//{TEI}title[@type='cover']/{TEI}seg")),
                 subtitle=_text(hdr.find(f".//{TEI}title[@type='sub']")),
                 original=_text(hdr.find(f".//{TEI}title[@type='original']")),
                 year=entry["date"][:4], publisher=entry["publisher"],
-                credit=_text(hdr.find(f".//{TEI}respStmt")),
-                policy="\n".join(_text(n) for n in hdr.findall(f".//{TEI}editorialDecl/{TEI}p[@type='print']")),
+                role=_text(hdr.find(f".//{TEI}respStmt/{TEI}resp")),
+                translator=_text(hdr.find(f".//{TEI}respStmt/{TEI}name")),
+                front=_octavo_notes(hdr),
             )
         font_paths = [tmp]
         if theme["id"] in ("wlq", "wlq-folio"):
@@ -426,6 +462,8 @@ def render(source: Path, output: Path, theme: dict, entry: dict | None = None):
     source, output = Path(source), Path(output)
     root = etree.parse(str(source), etree.XMLParser(resolve_entities=False, no_network=True)).getroot()
     entry = load_edition(source.parent) if entry is None else entry
+    if theme["id"] == "scholarly-octavo" and (source.parent / "cover.jpg").is_file():
+        entry = {**entry, "_cover_path": source.parent / "cover.jpg"}
     if entry.get("logo"):
         entry = {**entry, "_logo_path": source.parent / entry["logo"]}
     journal = theme["id"] if theme["id"] in ("wlq", "wlq-folio") else None

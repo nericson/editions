@@ -80,5 +80,6 @@ def build(dest, source):
     with zipfile.ZipFile(dest/"parallel-source.zip","w",zipfile.ZIP_DEFLATED) as z:
         for f in ("german.xml","source.xml","english.txt","german.txt",*leaves.values()):
             z.write(dest/f,f)
-        for f in ("edition.toml","subjects.json"):
+        for f in ("edition.toml","subjects.json","cover.jpg"):
+            if f == "cover.jpg" and not (source/f).is_file(): continue
             z.write(source/f,f)

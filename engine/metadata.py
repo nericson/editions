@@ -80,6 +80,8 @@ def load_edition(directory: Path) -> dict:
                  rights=words(availability), publisher=words(desc.find("t:publicationStmt/t:publisher", T)),
                  rights_url=licence.get("target", "") if licence is not None else "",
                  source_note=words(desc.find("t:sourceDesc", T)))
+    if settings["theme"] == "scholarly-octavo":
+        entry["translation_credit"] = words(desc.find("t:titleStmt/t:respStmt", T))
     original = desc.find('t:titleStmt/t:title[@type="original"]', T)
     if original is not None and original is not title:
         entry["original_title"] = words(original)
